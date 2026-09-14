@@ -1,75 +1,43 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 import { ApiClientError } from '@digitalscopelab/api-client'
 import { DsButton, DsInput, DsLogo } from '@digitalscopelab/ui'
 
+import { resolveLoginRedirect } from '@/pages/login-redirect'
 import { useAdminUserStore } from '@/stores/admin-user'
 
-/** 管理后台登录（手机验证码；非 ADMIN 账户会被拒绝进入） */
+/** 管理后台登录（手机号 + 密码；非 ADMIN 账户会被拒绝进入） */
 
+const route = useRoute()
 const router = useRouter()
 const adminStore = useAdminUserStore()
 
 const phone = ref('')
-const code = ref('')
-const sending = ref(false)
+const password = ref('')
+const showPassword = ref(false)
 const submitting = ref(false)
-const countdown = ref(0)
 const error = ref<string | null>(null)
-const devHint = ref<string | null>(null)
-
-let timer: ReturnType<typeof setInterval> | undefined
-
-async function handleSend(): Promise<void> {
-  if (!/^1[3-9]\d{9}$/.test(phone.value)) {
-    error.value = '请输入正确的手机号'
-    return
-  }
-  sending.value = true
-  error.value = null
-  try {
-    const data = await adminStore.sendCode(phone.value)
-    // devCode 提示仅存在于开发构建（生产构建经 DCE 剔除，服务端生产也不返回该字段）
-    devHint.value =
-      import.meta.env.DEV && data.devCode !== undefined ? `开发环境验证码：${data.devCode}` : null
-    countdown.value = data.resendAfterSeconds
-    timer = setInterval(() => {
-      countdown.value -= 1
-      if (countdown.value <= 0 && timer !== undefined) {
-        clearInterval(timer)
-        timer = undefined
-      }
-    }, 1000)
-  } catch (thrown) {
-    error.value = thrown instanceof ApiClientError ? thrown.message : '发送失败'
-  } finally {
-    sending.value = false
-  }
-}
 
 async function handleLogin(): Promise<void> {
   submitting.value = true
   error.value = null
   try {
-    await adminStore.login(phone.value, code.value)
+    await adminStore.loginByPassword(phone.value, password.value)
     if (!adminStore.isAdmin) {
       error.value = '该账户不是管理员'
       await adminStore.logout()
       return
     }
-    void router.replace('/')
+    void router.replace(resolveLoginRedirect(route.query.redirect))
   } catch (thrown) {
+    // 服务端统一文案：手机号或密码错误 / 失败次数过多（锁定）等，均防枚举
     error.value = thrown instanceof ApiClientError ? thrown.message : '登录失败'
   } finally {
     submitting.value = false
   }
 }
-
-onBeforeUnmount(() => {
-  if (timer !== undefined) clearInterval(timer)
-})
 </script>
 
 <template>
@@ -80,24 +48,39 @@ onBeforeUnmount(() => {
         <span class="login__title">DigitalScope Admin</span>
       </div>
       <h1 class="login__heading">管理后台登录</h1>
-      <p class="login__desc">DigitalScopeLab 生态统一管理 · 仅限管理员账户（手机验证码登录）</p>
+      <p class="login__desc">DigitalScopeLab 统一管理后台 · 使用管理员手机号和密码登录</p>
 
       <form class="login__form" @submit.prevent="handleLogin">
-        <DsInput v-model="phone" label="手机号" type="tel" :maxlength="11" />
-        <div class="login__row">
-          <DsInput v-model="code" label="验证码" :maxlength="6" />
+        <DsInput
+          v-model="phone"
+          label="手机号"
+          type="tel"
+          :maxlength="11"
+          autocomplete="username"
+        />
+        <div class="login__password">
+          <DsInput
+            v-model="password"
+            label="密码"
+            :type="showPassword ? 'text' : 'password'"
+            :maxlength="128"
+            autocomplete="current-password"
+          />
           <button
             type="button"
-            class="login__send"
-            :disabled="phone.length !== 11 || sending || countdown > 0"
-            @click="handleSend"
+            class="login__toggle"
+            :aria-label="showPassword ? '隐藏密码' : '显示密码'"
+            :aria-pressed="showPassword"
+            @click="showPassword = !showPassword"
           >
-            {{ countdown > 0 ? `${countdown}s` : sending ? '发送中…' : '获取验证码' }}
+            {{ showPassword ? '隐藏' : '显示' }}
           </button>
         </div>
-        <p v-if="devHint !== null" class="login__dev">{{ devHint }}</p>
         <p v-if="error !== null" class="login__error" role="alert">{{ error }}</p>
-        <DsButton type="submit" :disabled="!/^\d{6}$/.test(code) || submitting">
+        <DsButton
+          type="submit"
+          :disabled="phone.length === 0 || password.length === 0 || submitting"
+        >
           {{ submitting ? '登录中…' : '登录' }}
         </DsButton>
       </form>
@@ -155,38 +138,26 @@ onBeforeUnmount(() => {
   gap: 14px;
 }
 
-.login__row {
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
+.login__password {
+  position: relative;
 }
 
-.login__row > :first-child {
-  flex: 1;
-}
-
-.login__send {
-  flex: none;
-  height: 40px;
-  padding: 0 14px;
-  border: 1px solid color-mix(in srgb, var(--ds-color-primary) 36%, var(--ds-color-line));
-  border-radius: 10px;
-  background-color: var(--ds-color-primary-soft);
-  color: var(--ds-color-primary-strong);
-  font-size: 13px;
-  font-weight: 600;
+.login__toggle {
+  position: absolute;
+  right: 8px;
+  bottom: 7px;
+  height: 26px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--ds-color-text-muted);
+  font-size: 12px;
   cursor: pointer;
 }
 
-.login__send:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.login__dev {
-  font-size: 12px;
-  color: var(--ds-color-teal);
-  font-family: var(--ds-font-mono);
+.login__toggle:hover {
+  color: var(--ds-color-primary-strong);
 }
 
 .login__error {

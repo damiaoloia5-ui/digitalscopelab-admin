@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
-import type { AuthSessionData, PublicUser, SendCodeData } from '@digitalscopelab/types'
+import type { AuthSessionData, PublicUser } from '@digitalscopelab/types'
 
 import { api } from '@/api'
 
@@ -10,11 +10,6 @@ import { api } from '@/api'
 export const useAdminUserStore = defineStore('admin-user', () => {
   const user = ref<PublicUser | null>(null)
   const initialized = ref(false)
-  /**
-   * 开发验证码提示（仅 development：服务端只在 development/test 返回该字段；
-   * 生产构建经 import.meta.env.DEV 门控 + DCE 剔除，产物不含该逻辑）。
-   */
-  const devHint = ref<string | null>(null)
 
   const isAdmin = computed(() => user.value?.role === 'ADMIN')
 
@@ -29,16 +24,17 @@ export const useAdminUserStore = defineStore('admin-user', () => {
     }
   }
 
-  async function sendCode(phone: string): Promise<SendCodeData> {
-    const data = await api.post<SendCodeData>('/api/v1/auth/sms/send', { phone })
-    if (import.meta.env.DEV && data.devCode !== undefined) {
-      devHint.value = data.devCode
-    }
-    return data
-  }
-
-  async function login(phone: string, code: string): Promise<void> {
-    const data = await api.post<AuthSessionData>('/api/v1/auth/sms/login', { phone, code })
+  /**
+   * 手机号 + 密码登录（RC05：Admin 唯一登录入口）。
+   * 服务端契约已存在：POST /api/v1/auth/password/login（argon2id +
+   * PersistentLoginGuard + 会话轮换），前端仅改调既有端点。
+   * SMS 通道保留在 API 侧 dormant，不在后台暴露入口。
+   */
+  async function loginByPassword(phone: string, password: string): Promise<void> {
+    const data = await api.post<AuthSessionData>('/api/v1/auth/password/login', {
+      phone,
+      password,
+    })
     user.value = data.user
   }
 
@@ -46,5 +42,5 @@ export const useAdminUserStore = defineStore('admin-user', () => {
     await api.post('/api/v1/auth/logout')
   }
 
-  return { user, initialized, isAdmin, fetchMe, sendCode, devHint, login, logout }
+  return { user, initialized, isAdmin, fetchMe, loginByPassword, logout }
 })
