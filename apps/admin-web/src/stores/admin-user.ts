@@ -40,6 +40,9 @@ export const useAdminUserStore = defineStore('admin-user', () => {
 
   async function logout(): Promise<void> {
     await api.post('/api/v1/auth/logout')
+    // F-7（B0 小修）：服务端会话销毁后必须清本地态，否则 user 残留
+    // stale ADMIN 身份（isAdmin 在本次 SPA 生命周期内持续为 true）。
+    user.value = null
   }
 
   return { user, initialized, isAdmin, fetchMe, loginByPassword, logout }

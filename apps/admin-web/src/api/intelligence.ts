@@ -11,13 +11,6 @@ export interface IntelOverview {
   [key: string]: unknown
 }
 
-export interface IntelArticle {
-  id: number
-  title: string
-  status?: string
-  [key: string]: unknown
-}
-
 export interface IntelBrief {
   briefDate: string
   status?: string
@@ -31,23 +24,11 @@ export interface IntelJob {
   [key: string]: unknown
 }
 
+// F-9（B0 小修）：删除超前导出 listIntelArticles / getIntelBrief——页面未消费，
+// registry 只注册真实能力；B3 审校队列与简报详情页接线时随页面一并恢复。
+
 export function getIntelOverview(): Promise<IntelOverview> {
   return api.get<IntelOverview>('/api/v1/admin/intelligence/overview')
-}
-
-export function listIntelArticles(query?: {
-  page?: number
-  pageSize?: number
-  status?: string
-}): Promise<{ items?: IntelArticle[]; [key: string]: unknown }> {
-  const params = new URLSearchParams()
-  if (query?.page !== undefined) params.set('page', String(query.page))
-  if (query?.pageSize !== undefined) params.set('pageSize', String(query.pageSize))
-  if (query?.status !== undefined && query.status.length > 0) params.set('status', query.status)
-  const qs = params.toString()
-  return api.get<{ items?: IntelArticle[] }>(
-    `/api/v1/admin/intelligence/articles${qs.length > 0 ? `?${qs}` : ''}`,
-  )
 }
 
 export function listIntelJobs(): Promise<{ items?: IntelJob[]; [key: string]: unknown }> {
@@ -62,10 +43,6 @@ export function triggerIntelJob(kind: IntelJobKind): Promise<Record<string, unkn
 
 export function listIntelBriefs(): Promise<{ items?: IntelBrief[]; [key: string]: unknown }> {
   return api.get<{ items?: IntelBrief[] }>('/api/v1/admin/intelligence/briefs')
-}
-
-export function getIntelBrief(date: string): Promise<IntelBrief> {
-  return api.get<IntelBrief>(`/api/v1/admin/intelligence/briefs/${date}`)
 }
 
 export function publishIntelBrief(date: string): Promise<Record<string, unknown>> {

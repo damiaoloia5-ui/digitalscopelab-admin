@@ -61,3 +61,28 @@ describe('useAdminUserStore.loginByPassword', () => {
     expect(store.user).toBeNull()
   })
 })
+
+describe('useAdminUserStore.logout（F-7：清除 stale user）', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    postMock.mockReset()
+  })
+
+  it('登出后 user 清空，isAdmin 不再残留 true', async () => {
+    postMock.mockResolvedValue({
+      user: { id: 'u1', role: 'ADMIN' },
+      identities: [],
+    } as never)
+    const store = useAdminUserStore()
+    await store.loginByPassword('13800138000', 'a'.repeat(12))
+    expect(store.isAdmin).toBe(true)
+
+    postMock.mockClear()
+    postMock.mockResolvedValue({} as never)
+    await store.logout()
+
+    expect(postMock).toHaveBeenCalledExactlyOnceWith('/api/v1/auth/logout')
+    expect(store.user).toBeNull()
+    expect(store.isAdmin).toBe(false)
+  })
+})
