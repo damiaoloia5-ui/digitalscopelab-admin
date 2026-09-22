@@ -46,6 +46,14 @@ const router = createRouter({
       meta: { title: 'Diagram 使用统计 · DigitalScope Admin' },
     },
 
+    // ---- 产品模块：DigitalScope Intelligence（运营面，Phase 6.8 P1-1） ----
+    {
+      path: '/intelligence',
+      name: 'intelligence',
+      component: () => import('@/modules/intelligence/pages/IntelligencePage.vue'),
+      meta: { title: 'Intelligence 运营面' },
+    },
+
     // ---- 产品模块：DigitalScope Blog（CMS） ----
     {
       path: '/blog',

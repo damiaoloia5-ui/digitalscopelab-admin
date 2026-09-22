@@ -28,6 +28,14 @@ export interface ProductDefinition {
 /** 当前真实存在的产品模块（main 等在各自阶段接入时注册） */
 export const products: ProductDefinition[] = [
   {
+    id: 'intelligence',
+    name: 'DigitalScope Intelligence',
+    routeBase: '/intelligence',
+    order: 15,
+    permissions: ['intelligence.operate'],
+    nav: [{ label: '运营面', to: '/intelligence' }],
+  },
+  {
     id: 'diagram',
     name: 'DigitalScope Diagram',
     routeBase: '/diagram',

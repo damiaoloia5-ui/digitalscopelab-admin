@@ -1,0 +1,193 @@
+/**
+ * Intelligence 运营面样式（Phase 6.8 P1-1）。
+ * 沿用 authoring 主题变量策略（自带浅/深双主题），最小运营面板风格。
+ */
+.intel {
+  --in-surface: #ffffff;
+  --in-line: #e4e7ee;
+  --in-text: #131b2c;
+  --in-dim: #8a94a8;
+  --in-accent: #2456e6;
+  --in-ok: #0e9f6a;
+
+  max-width: 860px;
+  display: grid;
+  gap: 20px;
+  font-size: 14px;
+  color: var(--in-text);
+}
+
+@media (prefers-color-scheme: dark) {
+  .intel {
+    --in-surface: #15181f;
+    --in-line: #2a2f3a;
+    --in-text: #e8eaf0;
+    --in-dim: #8a94a8;
+    --in-accent: #6c8cff;
+    --in-ok: #2fbf8f;
+  }
+}
+
+.intel__section {
+  border: 1px solid var(--in-line);
+  border-radius: 10px;
+  background: var(--in-surface);
+  padding: 16px;
+}
+
+.intel__label {
+  margin: 0 0 12px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--in-dim);
+}
+
+.intel__kv {
+  display: grid;
+  gap: 4px;
+}
+
+.intel__kv-row {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.intel__kv-key {
+  width: 180px;
+  flex: none;
+  color: var(--in-dim);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+}
+
+.intel__kv-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.intel__jobs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.intel__job {
+  display: grid;
+  gap: 2px;
+  min-width: 150px;
+  padding: 10px 12px;
+  border: 1px solid var(--in-line);
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s ease;
+}
+
+.intel__job:hover:not(:disabled) {
+  border-color: var(--in-accent);
+}
+
+.intel__job:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.intel__job-kind {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--in-accent);
+}
+
+.intel__job-desc {
+  font-size: 12px;
+  color: var(--in-dim);
+}
+
+.intel__action {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--in-accent);
+}
+
+.intel__list {
+  display: grid;
+  margin-top: 10px;
+}
+
+.intel__row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 2px;
+  border-top: 1px solid var(--in-line);
+  font-size: 13px;
+}
+
+.intel__row > span:first-child {
+  width: 110px;
+  flex: none;
+}
+
+.intel__dim {
+  color: var(--in-dim);
+  flex: 1;
+}
+
+.intel__ok {
+  color: var(--in-ok);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+}
+
+.intel__actions {
+  flex: none;
+}
+
+.intel__mini {
+  padding: 4px 12px;
+  border: none;
+  border-radius: 6px;
+  background: var(--in-accent);
+  color: #fff;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.intel__mini--ghost {
+  background: transparent;
+  border: 1px solid var(--in-line);
+  color: var(--in-dim);
+}
+
+.intel__mini:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.intel__empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--in-dim);
+}
+
+.intel__error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #f0b1b1;
+  border-radius: 8px;
+  background: #fdf1f1;
+  color: #a33;
+  font-size: 13px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .intel__error {
+    border-color: #5c2f2f;
+    background: #241a1a;
+  }
+}
