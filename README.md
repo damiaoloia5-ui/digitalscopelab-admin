@@ -1,65 +1,58 @@
-# DigitalScopeLab Platform
+# DigitalScope Admin
 
-面向软件工程的数字图表工具平台（当前版本 **0.12**）。首款产品 **DigitalScope Diagram**
-提供覆盖软件工程全场景的 **9 类 10 种专业图**的在线生成与编辑，游客免费使用。
+DigitalScopeLab 生态**唯一管理后台**（当前版本 **0.12**），部署于
+`admin.digitalscopelab.com`（noindex + 建议访问限制）。本仓经 git filter-repo
+自原 digitalscopelab-platform 抽取（ADR-026，相关路径历史保留）。
 
-## 当前能力（v0.12 真实功能）
+## 职责
 
-| 分组       | 图种                                                | 入口                         |
-| ---------- | --------------------------------------------------- | ---------------------------- |
-| 数据库设计 | SQL → ER 图（鸦脚关系型 + 陈氏双表示法切换）        | `/sql-to-er-diagram`         |
-| UML 建模   | Java → UML 类图（确定性解析）                       | `/diagram/uml-class`         |
-| UML 建模   | UML 用例图（手绘编辑器）                            | `/diagram/uml-use-case`      |
-| UML 建模   | 交互脚本 → UML 时序图（激活条 + alt/opt/loop 片段） | `/diagram/uml-sequence`      |
-| UML 建模   | UML 活动图（泳道 + 守卫）                           | `/diagram/uml-activity`      |
-| 软件设计   | 流程脚本 → 流程图                                   | `/diagram/flowchart`         |
-| 软件设计   | 数据流图 DFD（Yourdon/DeMarco）                     | `/diagram/dfd`               |
-| 软件设计   | 架构图（20 预置组件 + 分组/分层 + 协议）            | `/diagram/architecture`      |
-| 软件设计   | 功能结构图（层级树，环预防）                        | `/diagram/functional-module` |
-
-全部图种共享统一编辑平台：避障正交路由、自动布局、三级校验（错误/警告/信息）、
-撤销/重做、按图种隔离的本地草稿、登录后云端保存与重开、SVG/PNG/JSON 导出
-（画布克隆 WYSIWYG）。账号体系：手机验证码 + 密码 + 微信（Mock，仅开发），
-生产禁用 Mock Provider（启动失败）。
+- **产品模块**（Product Registry 驱动，只注册真实可用模块，禁止占位假入口）：
+  - **Diagram**（/diagram）：全用户云端项目运营列表 + 使用统计
+  - **Blog**（/blog）：CMS 写侧——文章编辑器（Markdown/富文本/分屏三模式）、
+    草稿→发布状态机、修订历史与 diff 恢复、系列、分类标签、媒体库、
+    导入中心（URL/docx/PDF/xlsx）、发布中心（preflight + webhook 重建）
+  - **Main**（/main）：总站产品矩阵双语编辑 + 更新日志 + 发布链
+    （校验 → 快照 → HMAC Webhook → SSG 重建）
+- **平台层**：用户 / 审计（product 维度徽标）/ 平台设置 / 系统监控
+- **不承载**任何业务数据库：数据读写全部经统一 API（digitalscopelab-api），
+  认证复用统一 API 的管理员会话（Session Cookie + requireAdmin，无第二套密码体系）
 
 ## 仓库结构
 
 ```
-digitalscopelab-platform/
+digitalscopelab-admin/
 ├── apps/
-│   ├── main-web/        主站门户（Vue 3 · 5173）
-│   ├── diagram-web/     DigitalScope Diagram（Vue 3 · 5174）
-│   ├── admin-web/       管理后台（Vue 3 · 5175）
-│   └── api-server/      统一 API（Express 5 · Prisma · SQLite · 3000）
+│   └── admin-web/       管理后台前端（Vue 3 + Pinia + TipTap/CodeMirror · dev 5175）
+│       └── src/
+│           ├── registry/     Product Registry（产品模块注册表）
+│           ├── api/          数据访问层（platform/diagram/blog/main-cms 四域客户端）
+│           ├── modules/      产品模块页面（diagram/blog/main）
+│           └── pages/        平台公共页面（用户/审计/设置/监控）
 ├── packages/
-│   ├── types/           API 契约类型
-│   ├── utils/           工具（脱敏、格式化）
-│   ├── config/          共享 tsconfig + 版本号
-│   ├── analytics/       埋点客户端（白名单事件）
-│   ├── api-client/      统一 API 客户端
-│   ├── ui/              设计令牌与基础组件
-│   └── diagram-core/    图表领域核心（文档 Schema/迁移/命令/解析器/校验）
-├── docs/                ARCHITECTURE / API / DATABASE / SECURITY / DEPLOYMENT / 决策记录
-├── deploy/              Nginx / PM2 / 生产 RUNBOOK
-└── scripts/             构建、校验、打包、备份、健康检查
+│   ├── ui/              设计令牌与基础组件（†受控镜像，所有者=diagram 仓）
+│   ├── api-client/      统一 API 客户端（†受控镜像，所有者=api 仓）
+│   ├── types/           API 契约类型（†受控镜像，所有者=api 仓）
+│   └── config/          共享 tsconfig + 版本号 + 运行时公共配置
+├── docs/decisions/      ADR 同步副本（正本在 digitalscopelab-diagram 仓）
+└── scripts/             构建、校验、打包、版本同步
 ```
+
+† 跨仓共享包按 ADR-027 治理：只在所有者仓修改，同变更集同步镜像，
+工作区根 `scripts/check-contracts-sync.mjs` 校验。
 
 ## 快速开始
 
 ```bash
-# 要求：Node ≥ 20，pnpm ≥ 9
-pnpm install                      # 安装依赖（自动 prisma generate）
-cp .env.example apps/api-server/.env
-pnpm db:push                      # 创建本地 SQLite 数据库
-pnpm dev                          # 并行启动全部服务
+# 要求：Node ≥ 20，pnpm 11
+pnpm install
+pnpm dev:admin           # http://localhost:5175
 ```
 
-| 服务     | 命令               | 地址                  |
-| -------- | ------------------ | --------------------- |
-| 主站     | `pnpm dev:main`    | http://localhost:5173 |
-| Diagram  | `pnpm dev:diagram` | http://localhost:5174 |
-| 管理后台 | `pnpm dev:admin`   | http://localhost:5175 |
-| API      | `pnpm dev:api`     | http://localhost:3000 |
+前置条件：统一 API（digitalscopelab-api 仓）需在 3000 端口运行——
+登录（手机验证码 / 密码）、全部模块数据、Blog/Main CMS 均依赖它。
+dev 模式经 Vite 同源代理访问 API；生产经运行时 `config.js`（ADR-018）。
+
+登录身份需 role=ADMIN（非管理员账户登录后会被明确拒绝）。
 
 ## 常用命令
 
@@ -67,45 +60,33 @@ pnpm dev                          # 并行启动全部服务
 pnpm lint                    # ESLint
 pnpm format:check            # Prettier 校验
 pnpm typecheck               # 全仓 TypeScript 严格检查
-pnpm test                    # Vitest（单元 + API 集成，400+ 用例）
-pnpm build                   # 全部应用生产构建
-pnpm verify:production-build # 生产产物扫描（禁 localhost/mock/devCode，断言生产 API 地址）
+pnpm test                    # Vitest（authoring 编辑器/导入/富文本清洗等 101 用例）
+pnpm build                   # admin-web 生产构建
+pnpm verify                  # format:check → lint → typecheck → test → build
+pnpm verify:production-build # 生产产物扫描（禁 localhost/mock/devCode）
+pnpm verify:release-config   # 运行时 config.js 生产/预发校验（ADR-018）
 pnpm version:sync            # 根版本号 -> packages/config
 ```
 
-## 工件（Artifact Deploy，单一部署真相）
+## 发布工件（ADR-026：每仓独立工件）
 
 ```bash
 pnpm build
-node scripts/package-source.mjs     # releases/digitalscopelab-source-v<ver>.tar.gz（源码归档/审查）
-node scripts/package-release.mjs    # releases/digitalscopelab-release-v<ver>.tar.gz（部署工件）
+node scripts/package-source.mjs     # releases/digitalscopelab-source-v<ver>.tar.gz
+node scripts/package-release.mjs    # releases/digitalscopelab-admin-release-v<ver>.tar.gz
 ```
 
-Release 工件自包含：API dist（@digitalscopelab/* 已内联，无 workspace 依赖）+
-prisma schema/migrations（无任何数据库文件）+ 自包含 package.json（含 prisma CLI、
-start/migrate/maintenance 脚本）+ 三前端静态产物 + 运维脚本（backup/health/restore/
-smoke）+ Nginx/PM2 配置 + RUNBOOK。打包内置硬审计（DB/env/私钥/node_modules/
-coverage/git 零容忍，违规即失败）。
+工件为 admin-web 静态产物（含运行时 config.js，staging 模板防串环境校验）
 
-### Staging / Production 部署（同一流程）
+- 硬审计（env/私钥/node_modules/coverage/git 零容忍）。
 
-解压 → `cd api-server && cp .env.example .env && pnpm install --prod --frozen-lockfile && npx prisma generate` →
-`npx prisma migrate deploy` → `pm2 start ../pm2/ecosystem.config.cjs --env <env>` →
-静态目录 rsync → 健康验证。完整步骤与环境变量见
-[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) 与工件内 RUNBOOK.md。生产机不执行 git 操作。
+## 语言政策
 
-## 测试与质量
-
-- 44 个测试文件、360+ 用例：领域核心（Schema/迁移/命令/解析器/避障几何）、
-  API 集成（认证/项目/图表/管理/埋点白名单）、布局规模夹具（50-911 节点零重叠）
-- 每阶段门禁：format → lint → typecheck → tests → build → verify 全过才提交
-- 浏览器 E2E：十图种生成/编辑/布局/导出/草稿恢复实测
+内部管理工具，**zh-CN 单语言**（不制造半成品英文后台，见 ADMIN_ARCHITECTURE §6）。
 
 ## 更多文档
 
-- [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md) —— 阶段计划与范围冻结
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) / [API.md](docs/API.md) /
-  [DATABASE.md](docs/DATABASE.md) / [SECURITY.md](docs/SECURITY.md) /
-  [DEPLOYMENT.md](docs/DEPLOYMENT.md)
-- [docs/decisions/](docs/decisions/) —— 架构决策记录（ADR 001–017）
+- [docs/decisions/](docs/decisions/) —— ADR 同步副本（001–027）
+- 生态级：工作区根 `ADMIN_ARCHITECTURE.md`（后台架构）、
+  `NEW_PRODUCT_INTEGRATION_GUIDE.md`（新产品接入本后台的完整流程）
 - [CHANGELOG.md](CHANGELOG.md)

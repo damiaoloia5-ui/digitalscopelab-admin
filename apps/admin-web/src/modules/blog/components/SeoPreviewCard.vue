@@ -3,6 +3,8 @@ import { computed } from 'vue'
 
 import type { BlogPostKind } from '@digitalscopelab/types'
 
+import { publicConfig } from '@/config'
+
 /**
  * SEO 预览卡（Phase E Inspector SEO 分区增强）：
  * - SERP 卡：Google 风格（title 60 字截断 / slug url / description 160 截断）；
@@ -47,10 +49,19 @@ function truncate(text: string, limit: number): string {
 const serpTitle = computed(() => truncate(effectiveTitle.value, SERP_TITLE_LIMIT))
 const serpDescription = computed(() => truncate(effectiveDescription.value, SERP_DESC_LIMIT))
 
+/** 预览中的站点主机（D-4）：来自 VITE_BLOG_WEB_URL（staging 构建注入 staging 域名），缺省生产域 */
+const blogHost = computed(() => {
+  try {
+    return new URL(publicConfig.blogWebUrl).host
+  } catch {
+    return 'blog.digitalscopelab.com'
+  }
+})
+
 const serpUrl = computed(() => {
   const localePrefix = props.locale === 'en-US' ? '/en' : ''
   const slug = props.slug.trim().length > 0 ? props.slug.trim() : '（未设置 slug）'
-  return `digitalscopelab.com${localePrefix}/${KIND_PATH[props.kind]}/${slug}`
+  return `${blogHost.value}${localePrefix}/${KIND_PATH[props.kind]}/${slug}`
 })
 
 const titleRule = computed(() => {
@@ -91,7 +102,7 @@ const descriptionRule = computed(() => {
         <span class="seo-og__placeholder">1200 × 630 封面占位</span>
       </div>
       <div class="seo-og__body">
-        <p class="seo-og__site">digitalscopelab.com</p>
+        <p class="seo-og__site">{{ blogHost }}</p>
         <p class="seo-og__title">{{ serpTitle }}</p>
         <p class="seo-og__desc">{{ truncate(effectiveDescription, 110) }}</p>
       </div>

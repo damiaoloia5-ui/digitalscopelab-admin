@@ -137,7 +137,9 @@ onMounted(() => void load())
     <div class="mservices">
       <div class="mservices__toolbar">
         <DsButton @click="create">新增服务</DsButton>
-        <span class="mservices__hint">双语字段均必填；URL 必须是 *.digitalscopelab.com</span>
+        <span class="mservices__hint"
+          >双语字段均必填；URL 必须是生态配置允许的域后缀（MAIN_URL_ALLOWED_SUFFIXES）</span
+        >
       </div>
       <p v-if="actionError !== null" class="mservices__error" role="alert">{{ actionError }}</p>
       <div v-if="loading" class="mservices__state">加载中…</div>
@@ -226,7 +228,7 @@ onMounted(() => void load())
             <div class="mservices__row">
               <DsInput
                 v-model="draft[service.id]!.url"
-                label="URL（https://*.digitalscopelab.com，可空）"
+                label="URL（https://<sub>.<生态配置允许域>，可空）"
               />
               <label class="mservices__field">
                 <span class="mservices__label">分类</span>
