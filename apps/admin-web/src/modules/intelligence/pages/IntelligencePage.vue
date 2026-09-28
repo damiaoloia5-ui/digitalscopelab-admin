@@ -28,6 +28,28 @@ const loadError = ref<string | null>(null)
 const actionBusy = ref<string | null>(null)
 const actionMessage = ref<string | null>(null)
 
+/** INTEL-SOURCE-HEALTH：源健康卡数据（overview.sourceHealth；旧 API 无此字段时空态） */
+interface SourceHealthRow {
+  id: number
+  code: string
+  name: string
+  isActive: boolean
+  lastFetchedAt: string | null
+  lastStatus: string | null
+  consecutiveFailures: number
+  lastError: string | null
+  health: string
+}
+const sourceHealth = ref<SourceHealthRow[]>([])
+
+const HEALTH_TONE: Record<string, string> = {
+  OK: 'intel__health--ok',
+  DEGRADED: 'intel__health--degraded',
+  FAILED: 'intel__health--failed',
+  FUSED: 'intel__health--fused',
+  DISABLED: 'intel__health--disabled',
+}
+
 const JOB_BUTTONS: Array<{ kind: IntelJobKind; label: string; desc: string }> = [
   { kind: 'FETCH', label: 'Fetch', desc: 'RSS 采集（信源 → 队列）' },
   { kind: 'ENRICH', label: 'Enrich', desc: 'AI 富化（需 AI_API_KEY）' },
@@ -53,6 +75,9 @@ async function load(): Promise<void> {
     briefs.value = ((br as { items?: Array<Record<string, unknown>> }).items ?? []) as Array<
       Record<string, unknown>
     >
+    sourceHealth.value = Array.isArray((ov as { sourceHealth?: SourceHealthRow[] }).sourceHealth)
+      ? ((ov as { sourceHealth: SourceHealthRow[] }).sourceHealth ?? [])
+      : []
   } catch (thrown) {
     loadError.value =
       thrown instanceof ApiClientError ? thrown.message : 'Intelligence 运营面加载失败'
@@ -129,6 +154,44 @@ onMounted(() => {
             </template>
           </div>
           <p v-else class="intel__empty">overview 无数据</p>
+        </section>
+
+        <!-- INTEL-SOURCE-HEALTH：源健康（连续失败指数退避；FUSED=退避中） -->
+        <section class="intel__section">
+          <p class="intel__label">sources · health</p>
+          <table v-if="sourceHealth.length > 0" class="intel__health">
+            <thead>
+              <tr>
+                <th>code</th>
+                <th>health</th>
+                <th>fails</th>
+                <th>last fetched</th>
+                <th>last error</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in sourceHealth" :key="row.id">
+                <td class="intel__health-code">{{ row.code }}</td>
+                <td>
+                  <span class="intel__health-tone" :class="HEALTH_TONE[row.health] ?? ''">
+                    {{ row.health }}
+                  </span>
+                </td>
+                <td>{{ row.consecutiveFailures }}</td>
+                <td>
+                  {{
+                    row.lastFetchedAt !== null ? new Date(row.lastFetchedAt).toLocaleString() : '—'
+                  }}
+                </td>
+                <td class="intel__health-error" :title="row.lastError ?? ''">
+                  {{ row.lastError ?? '—' }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p v-else class="intel__empty">
+            sourceHealth 无数据（旧版 API？升级 intelligence server）
+          </p>
         </section>
 
         <!-- Jobs：触发 + 最近作业（真实列表） -->
