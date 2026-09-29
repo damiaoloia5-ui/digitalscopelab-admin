@@ -43,6 +43,10 @@ export const useAdminUserStore = defineStore('admin-user', () => {
     // F-7（B0 小修）：服务端会话销毁后必须清本地态，否则 user 残留
     // stale ADMIN 身份（isAdmin 在本次 SPA 生命周期内持续为 true）。
     user.value = null
+    // B6 多 tab 同步：storage 广播——其他 tab 的同 store 实例收空 user
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem('dsl-admin-session', JSON.stringify({ logoutAt: Date.now() }))
+    }
   }
 
   return { user, initialized, isAdmin, fetchMe, loginByPassword, logout }
