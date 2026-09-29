@@ -9,8 +9,8 @@ export const publicConfig = {
       import.meta.env.VITE_SITE_URL ??
       (import.meta.env.DEV ? 'http://localhost:5175' : window.location.origin),
   }),
-  /** Blog 公开站地址（发布后「查看文章」跳转用）；开发缺省本地 3100，生产必须显式配置 */
+  /** Blog 公开站地址（发布后「查看文章」跳转用）；开发缺省本地评审端口 3400（QA 拓扑），生产必须显式配置 */
   blogWebUrl: (
-    import.meta.env.VITE_BLOG_WEB_URL ?? (import.meta.env.DEV ? 'http://localhost:3100' : '')
+    import.meta.env.VITE_BLOG_WEB_URL ?? (import.meta.env.DEV ? 'http://localhost:3400' : '')
   ).replace(/\/+$/, ''),
 }
