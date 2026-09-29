@@ -8,7 +8,7 @@ import { DsTag } from '@digitalscopelab/ui'
 import { listUsers, setUserStatus } from '@/api/platform'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 
-/** 用户管理：搜索、列表（脱敏）、封禁/解封 */
+/** 用户管理：搜索、列表（完整业务标识，§9 可见性契约）、封禁/解封 */
 
 const users = ref<AdminUserItem[]>([])
 const total = ref(0)
@@ -77,7 +77,7 @@ onMounted(() => void load())
           v-model="search"
           class="users__search"
           type="search"
-          placeholder="搜索手机号 / 昵称（脱敏显示）"
+          placeholder="搜索手机号 / 昵称"
           @keyup.enter="((page = 1), load())"
         />
         <button type="button" class="users__button" @click="((page = 1), load())">搜索</button>
@@ -91,10 +91,24 @@ onMounted(() => void load())
       <div v-else-if="users.length === 0" class="users__empty">
         <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
           <circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="1.5" opacity="0.2" />
-          <path d="M13 16c0-4 3-7 7-7s7 3 7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.4" />
+          <path
+            d="M13 16c0-4 3-7 7-7s7 3 7 7"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            fill="none"
+            opacity="0.4"
+          />
           <circle cx="16" cy="22" r="1.5" fill="currentColor" opacity="0.4" />
           <circle cx="24" cy="22" r="1.5" fill="currentColor" opacity="0.4" />
-          <path d="M16 27c1.2 1 2.5 1.5 4 1.5s2.8-.5 4-1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.4" />
+          <path
+            d="M16 27c1.2 1 2.5 1.5 4 1.5s2.8-.5 4-1.5"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            fill="none"
+            opacity="0.4"
+          />
         </svg>
         <p class="users__empty-title">
           {{ search.length > 0 ? '没有匹配的用户' : '暂无注册用户' }}
@@ -106,7 +120,12 @@ onMounted(() => void load())
               : '有新用户注册后会出现在这里。'
           }}
         </p>
-        <button v-if="search.length > 0" type="button" class="users__empty-reset" @click="clearSearch">
+        <button
+          v-if="search.length > 0"
+          type="button"
+          class="users__empty-reset"
+          @click="clearSearch"
+        >
           清空搜索
         </button>
       </div>

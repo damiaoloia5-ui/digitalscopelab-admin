@@ -207,13 +207,21 @@ onMounted(() => void load())
             {{ tools.filter((t) => t.visibility === 'PUBLIC').length }}
           </h2>
           <!-- P3-3：新增工具入口（PUT upsert 语义——新 id 即创建） -->
-          <button type="button" class="mservices__add-tool" @click="showToolCreate = !showToolCreate">
+          <button
+            type="button"
+            class="mservices__add-tool"
+            @click="showToolCreate = !showToolCreate"
+          >
             {{ showToolCreate ? '收起' : '＋ 新增工具' }}
           </button>
         </div>
 
         <!-- P3-3：新增工具表单 -->
-        <form v-if="showToolCreate" class="mservices__tool-form" @submit.prevent="void createTool()">
+        <form
+          v-if="showToolCreate"
+          class="mservices__tool-form"
+          @submit.prevent="void createTool()"
+        >
           <div class="mservices__form-row">
             <label class="mservices__form-field">
               <span>id *</span>
@@ -235,7 +243,9 @@ onMounted(() => void load())
             <label class="mservices__form-field">
               <span>状态</span>
               <select v-model="newTool.status">
-                <option v-for="status in STATUSES" :key="status" :value="status">{{ status }}</option>
+                <option v-for="status in STATUSES" :key="status" :value="status">
+                  {{ status }}
+                </option>
               </select>
             </label>
             <label class="mservices__form-field">
@@ -261,7 +271,11 @@ onMounted(() => void load())
               <input v-model="newTool.taglineEn" type="text" placeholder="One-line description" />
             </label>
           </div>
-          <button type="submit" class="mservices__tool-create-btn" :disabled="savingToolId === '__creating__'">
+          <button
+            type="submit"
+            class="mservices__tool-create-btn"
+            :disabled="savingToolId === '__creating__'"
+          >
             {{ savingToolId === '__creating__' ? '创建中…' : '创建工具' }}
           </button>
         </form>

@@ -1,14 +1,33 @@
 /**
- * Intelligence 运营面样式（Phase 6.8 P1-1）。
- * 沿用 authoring 主题变量策略（自带浅/深双主题），最小运营面板风格。
+ * Intelligence 运营面样式（Round-2 §8 重构）。
+ * 全部文字/边框走主题变量，双主题各配一套值；
+ * 深色面对比度按 WCAG AA 校准（正文 ≥4.5:1，深底 #15181f 实测）：
+ *   --in-text 深色 #e8eaf0 ≈ 14.9:1；--in-text-secondary 深色 #c3c9d6 ≈ 10.7:1；
+ *   --in-dim 深色 #8a94a8 ≈ 5.8:1（浅色 #64748b ≈ 4.8:1）。
+ * 旧版健康表使用硬编码浅色值（#334155 on #15181f ≈ 1.72:1）导致深底深字——已移除。
  */
+
 .intel {
   --in-surface: #ffffff;
   --in-line: #e4e7ee;
+  --in-line-soft: #f1f5f9;
   --in-text: #131b2c;
-  --in-dim: #8a94a8;
+  --in-text-secondary: #334155;
+  --in-dim: #64748b;
   --in-accent: #2456e6;
   --in-ok: #0e9f6a;
+
+  /* 状态徽章（自包含对比：底色+前景成对定义） */
+  --in-tone-ok-bg: #dcfce7;
+  --in-tone-ok-fg: #14532d;
+  --in-tone-degraded-bg: #fef9c3;
+  --in-tone-degraded-fg: #713f12;
+  --in-tone-failed-bg: #fee2e2;
+  --in-tone-failed-fg: #7f1d1d;
+  --in-tone-fused-bg: #ede9fe;
+  --in-tone-fused-fg: #4c1d95;
+  --in-tone-disabled-bg: #f1f5f9;
+  --in-tone-disabled-fg: #475569;
 
   max-width: 860px;
   display: grid;
@@ -21,10 +40,23 @@
   .intel {
     --in-surface: #15181f;
     --in-line: #2a2f3a;
+    --in-line-soft: #22262f;
     --in-text: #e8eaf0;
+    --in-text-secondary: #c3c9d6;
     --in-dim: #8a94a8;
     --in-accent: #6c8cff;
     --in-ok: #2fbf8f;
+
+    --in-tone-ok-bg: rgb(47 191 143 / 0.16);
+    --in-tone-ok-fg: #6ee7b7;
+    --in-tone-degraded-bg: rgb(242 211 90 / 0.14);
+    --in-tone-degraded-fg: #fde68a;
+    --in-tone-failed-bg: rgb(248 113 113 / 0.16);
+    --in-tone-failed-fg: #fca5a5;
+    --in-tone-fused-bg: rgb(167 139 250 / 0.16);
+    --in-tone-fused-fg: #c4b5fd;
+    --in-tone-disabled-bg: rgb(148 163 184 / 0.12);
+    --in-tone-disabled-fg: #94a3b8;
   }
 }
 
@@ -43,6 +75,86 @@
   text-transform: uppercase;
   color: var(--in-dim);
 }
+
+/* ---------------- §10 运营状态优先：摘要卡 + 需要关注 ---------------- */
+
+.intel__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.intel__card {
+  border: 1px solid var(--in-line);
+  border-radius: 10px;
+  background: var(--in-surface);
+  padding: 14px 16px;
+}
+
+.intel__card-label {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--in-dim);
+}
+
+.intel__card-value {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--in-text);
+}
+
+.intel__card-value--alert {
+  color: var(--in-tone-failed-fg);
+}
+
+.intel__card-value--good {
+  color: var(--in-ok);
+}
+
+.intel__attention {
+  border: 1px solid var(--in-tone-failed-fg);
+  border-radius: 10px;
+  background: var(--in-tone-failed-bg);
+  padding: 14px 16px;
+}
+
+.intel__attention-title {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--in-text);
+}
+
+.intel__attention-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.intel__attention-row {
+  font-size: 13px;
+  color: var(--in-text-secondary);
+}
+
+.intel__attention-row code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  color: var(--in-text);
+}
+
+.intel__attention-error {
+  display: block;
+  margin-top: 2px;
+  color: var(--in-dim);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* ---------------- 概览 KV / 作业 / 简报 ---------------- */
 
 .intel__kv {
   display: grid;
@@ -66,6 +178,7 @@
 .intel__kv-value {
   min-width: 0;
   overflow-wrap: anywhere;
+  color: var(--in-text-secondary);
 }
 
 .intel__jobs {
@@ -92,7 +205,7 @@
 }
 
 .intel__job:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: default;
 }
 
@@ -124,8 +237,9 @@
   align-items: center;
   gap: 16px;
   padding: 8px 2px;
-  border-top: 1px solid var(--in-line);
+  border-top: 1px solid var(--in-line-soft);
   font-size: 13px;
+  color: var(--in-text-secondary);
 }
 
 .intel__row > span:first-child {
@@ -161,11 +275,11 @@
 .intel__mini--ghost {
   background: transparent;
   border: 1px solid var(--in-line);
-  color: var(--in-dim);
+  color: var(--in-text-secondary);
 }
 
 .intel__mini:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: default;
 }
 
@@ -178,21 +292,15 @@
 .intel__error {
   margin: 0;
   padding: 10px 12px;
-  border: 1px solid #f0b1b1;
+  border: 1px solid var(--in-tone-failed-fg);
   border-radius: 8px;
-  background: #fdf1f1;
-  color: #a33;
+  background: var(--in-tone-failed-bg);
+  color: var(--in-tone-failed-fg);
   font-size: 13px;
 }
 
-@media (prefers-color-scheme: dark) {
-  .intel__error {
-    border-color: #5c2f2f;
-    background: #241a1a;
-  }
-}
+/* ---------------- 源健康表（§8：双主题变量化，深色 AA） ---------------- */
 
-/* INTEL-SOURCE-HEALTH：源健康表 */
 .intel__health {
   width: 100%;
   border-collapse: collapse;
@@ -203,21 +311,26 @@
   text-align: left;
   font-weight: 600;
   font-size: 11.5px;
-  color: #64748b;
+  color: var(--in-dim);
   padding: 4px 10px 6px 0;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--in-line);
 }
 
 .intel__health td {
   padding: 6px 10px 6px 0;
-  border-bottom: 1px solid #f1f5f9;
-  color: #334155;
+  border-bottom: 1px solid var(--in-line-soft);
+  color: var(--in-text-secondary);
   vertical-align: top;
+}
+
+.intel__health tr:last-child td {
+  border-bottom: none;
 }
 
 .intel__health-code {
   font-family: ui-monospace, monospace;
   font-size: 12px;
+  color: var(--in-text);
 }
 
 .intel__health-error {
@@ -225,7 +338,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #94a3b8;
+  color: var(--in-dim);
 }
 
 .intel__health-tone {
@@ -234,30 +347,32 @@
   font-weight: 600;
   padding: 1px 8px;
   border-radius: 999px;
+  background: var(--in-tone-disabled-bg);
+  color: var(--in-tone-disabled-fg);
 }
 
 .intel__health--ok .intel__health-tone,
 .intel__health-tone.intel__health--ok {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--in-tone-ok-bg);
+  color: var(--in-tone-ok-fg);
 }
 
 .intel__health-tone.intel__health--degraded {
-  background: #fef9c3;
-  color: #854d0e;
+  background: var(--in-tone-degraded-bg);
+  color: var(--in-tone-degraded-fg);
 }
 
 .intel__health-tone.intel__health--failed {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--in-tone-failed-bg);
+  color: var(--in-tone-failed-fg);
 }
 
 .intel__health-tone.intel__health--fused {
-  background: #ede9fe;
-  color: #5b21b6;
+  background: var(--in-tone-fused-bg);
+  color: var(--in-tone-fused-fg);
 }
 
 .intel__health-tone.intel__health--disabled {
-  background: #f1f5f9;
-  color: #64748b;
+  background: var(--in-tone-disabled-bg);
+  color: var(--in-tone-disabled-fg);
 }

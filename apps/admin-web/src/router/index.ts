@@ -119,6 +119,20 @@ const router = createRouter({
       meta: { title: 'Main 更新日志 · DigitalScope Admin' },
     },
 
+    // ---- 产品模块：DigitalScope Tools（运营/分析，Round-2 §11） ----
+    {
+      path: '/tools',
+      name: 'tools-overview',
+      component: () => import('@/modules/tools/pages/ToolsOverviewPage.vue'),
+      meta: { title: 'Tools 总览 · DigitalScope Admin' },
+    },
+    {
+      path: '/tools/usage',
+      name: 'tools-usage',
+      component: () => import('@/modules/tools/pages/ToolsUsagePage.vue'),
+      meta: { title: 'Tools 工具用量 · DigitalScope Admin' },
+    },
+
     // ---- 平台公共能力 ----
     {
       path: '/users',

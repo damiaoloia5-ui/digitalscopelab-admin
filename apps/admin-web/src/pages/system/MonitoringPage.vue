@@ -61,7 +61,13 @@ onMounted(() => void load())
       <p v-else-if="loadError !== null" class="monitoring__error">{{ loadError }}</p>
 
       <!-- B6：手动刷新（busy 态可见） -->
-      <button v-if="!loading" type="button" class="monitoring__refresh" :disabled="loading" @click="void load()">
+      <button
+        v-if="!loading"
+        type="button"
+        class="monitoring__refresh"
+        :disabled="loading"
+        @click="void load()"
+      >
         刷新
       </button>
 

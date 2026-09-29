@@ -17,6 +17,8 @@ export interface ProductDefinition {
   name: string
   /** 该产品管理路由命名空间，如 /diagram */
   routeBase: string
+  /** 业务切换到该产品时的落地路由 */
+  landing: string
   /** 产品分组在侧边栏中的排序 */
   order: number
   /** capability 元数据：为未来权限模型（diagram.manage 等）预留；当前为 role-based 执行 */
@@ -28,17 +30,10 @@ export interface ProductDefinition {
 /** 当前真实存在的产品模块（main 等在各自阶段接入时注册） */
 export const products: ProductDefinition[] = [
   {
-    id: 'intelligence',
-    name: 'DigitalScope Intelligence',
-    routeBase: '/intelligence',
-    order: 15,
-    permissions: ['intelligence.operate'],
-    nav: [{ label: '运营面', to: '/intelligence' }],
-  },
-  {
     id: 'diagram',
     name: 'DigitalScope Diagram',
     routeBase: '/diagram',
+    landing: '/diagram/projects',
     order: 10,
     permissions: ['diagram.manage'],
     nav: [
@@ -47,9 +42,19 @@ export const products: ProductDefinition[] = [
     ],
   },
   {
+    id: 'intelligence',
+    name: 'DigitalScope Intelligence',
+    routeBase: '/intelligence',
+    landing: '/intelligence',
+    order: 15,
+    permissions: ['intelligence.operate'],
+    nav: [{ label: '运营面', to: '/intelligence' }],
+  },
+  {
     id: 'blog',
     name: 'DigitalScope Blog',
     routeBase: '/blog',
+    landing: '/blog',
     order: 20,
     permissions: ['blog.manage'],
     nav: [
@@ -65,12 +70,25 @@ export const products: ProductDefinition[] = [
     id: 'main',
     name: 'DigitalScopeLab Main',
     routeBase: '/main',
+    landing: '/main',
     order: 30,
     permissions: ['main.manage'],
     nav: [
       { label: '总览与发布', to: '/main' },
       { label: '产品矩阵', to: '/main/services' },
       { label: '更新日志', to: '/main/updates' },
+    ],
+  },
+  {
+    id: 'tools',
+    name: 'DigitalScope Tools',
+    routeBase: '/tools',
+    landing: '/tools',
+    order: 40,
+    permissions: ['tools.operate'],
+    nav: [
+      { label: '总览', to: '/tools' },
+      { label: '工具用量', to: '/tools/usage' },
     ],
   },
 ]

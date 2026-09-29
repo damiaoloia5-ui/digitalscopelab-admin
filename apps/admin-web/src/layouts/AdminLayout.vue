@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { publicConfig } from '@/config'
-import { computed } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { APP_VERSION } from '@digitalscopelab/config'
-import { DsLogo, DsTag } from '@digitalscopelab/ui'
+import { DsLogo } from '@digitalscopelab/ui'
 
 import CommandPalette from '@/components/CommandPalette.vue'
 import { provideCommandPalette } from '@/composables/command-palette'
+import { useBusiness } from '@/composables/use-business'
 import { useAdminUserStore } from '@/stores/admin-user'
-import { buildNavGroups } from '@/registry/navigation'
+import { buildNavGroups, businesses } from '@/registry/navigation'
 
 const viteMode = import.meta.env.MODE
 
@@ -17,22 +18,58 @@ const route = useRoute()
 const router = useRouter()
 const adminStore = useAdminUserStore()
 
-const navGroups = buildNavGroups()
-
 /**
- * Command Palette 宿主（Blog Authoring v1 Phase J）：
- * 在布局层 provide 注册表，页面（Blog 模块等）经 registerCommands 注入上下文命令；
- * Ctrl/Cmd+K 全局唤起（组件内部监听，编辑器内 Mod-K 已被链接动作消费时不抢键）。
+ * 业务切换（Round-2 §3–§7）：侧边栏只渲染当前业务分组；
+ * URL 权威驱动业务上下文；切换器选择 → 持久化 + 落地路由。
  */
+const { currentBusiness, selectBusiness } = useBusiness()
+const navGroups = computed(() => buildNavGroups(currentBusiness.value))
+const businessOptions = businesses
+
+/** Command Palette 宿主（Blog Authoring v1 Phase J）：见原注释 */
 const palette = provideCommandPalette()
 
-/**
- * 全屏变体（Blog 写作编辑器等）：route.meta.hideShell = true 时隐藏侧栏/顶栏，
- * 页面自带完整外壳（Topbar/状态栏）。默认 false，不影响其他页面。
- */
+/** 全屏变体（Blog 写作编辑器等）：route.meta.hideShell = true 时隐藏壳层 */
 const hideShell = computed(() => route.meta.hideShell === true)
 
+/* ---------------- 移动端抽屉（§7：真移动壳，非侧栏横压） ---------------- */
+
+const drawerOpen = ref(false)
+const drawerPanel = ref<HTMLElement | null>(null)
+
+function openDrawer(): void {
+  drawerOpen.value = true
+  document.body.classList.add('admin-drawer-open')
+  void nextTick(() => drawerPanel.value?.focus())
+}
+
+function closeDrawer(): void {
+  if (!drawerOpen.value) return
+  drawerOpen.value = false
+  document.body.classList.remove('admin-drawer-open')
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape') closeDrawer()
+}
+
+watch(drawerOpen, (open) => {
+  if (open) window.addEventListener('keydown', onKeydown)
+  else window.removeEventListener('keydown', onKeydown)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+  document.body.classList.remove('admin-drawer-open')
+})
+
+/** 抽屉内点导航项后收起 */
+function onDrawerNavigate(): void {
+  closeDrawer()
+}
+
 async function handleLogout(): Promise<void> {
+  closeDrawer()
   await adminStore.logout()
   void router.replace('/login')
 }
@@ -47,6 +84,20 @@ async function handleLogout(): Promise<void> {
         <span class="admin__brand-name">DigitalScope</span>
         <span class="admin__brand-suffix">Admin</span>
       </div>
+
+      <label class="admin__business-label" for="admin-business">当前业务</label>
+      <select
+        id="admin-business"
+        class="admin__business"
+        :value="currentBusiness"
+        @change="
+          selectBusiness(($event.target as HTMLSelectElement).value as typeof currentBusiness)
+        "
+      >
+        <option v-for="business in businessOptions" :key="business.id" :value="business.id">
+          {{ business.name }}
+        </option>
+      </select>
 
       <nav class="admin__nav" aria-label="管理导航">
         <span v-if="publicConfig.environment === 'staging'" class="env-flag" title="Staging 环境"
@@ -86,6 +137,35 @@ async function handleLogout(): Promise<void> {
 
     <div class="admin__main">
       <header class="admin__topbar">
+        <button
+          type="button"
+          class="admin__menu"
+          :aria-expanded="drawerOpen"
+          aria-controls="admin-drawer"
+          aria-label="打开导航菜单"
+          @click="openDrawer"
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+            <path
+              d="M2 4.5h14M2 9h14M2 13.5h14"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+        <select
+          class="admin__business admin__business--bar"
+          :value="currentBusiness"
+          aria-label="切换业务"
+          @change="
+            selectBusiness(($event.target as HTMLSelectElement).value as typeof currentBusiness)
+          "
+        >
+          <option v-for="business in businessOptions" :key="business.id" :value="business.id">
+            {{ business.name }}
+          </option>
+        </select>
         <h1 class="admin__heading">
           <slot name="heading">概览</slot>
         </h1>
@@ -96,6 +176,76 @@ async function handleLogout(): Promise<void> {
       <main class="admin__content">
         <slot />
       </main>
+    </div>
+
+    <!-- 移动端导航抽屉（§7）：当前业务菜单 + 业务切换 + 登出 -->
+    <div v-if="drawerOpen" class="admin__scrim" @click="closeDrawer" />
+    <div
+      v-if="drawerOpen"
+      id="admin-drawer"
+      ref="drawerPanel"
+      class="admin__drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-label="管理导航"
+      tabindex="-1"
+    >
+      <div class="admin__drawer-head">
+        <div class="admin__brand">
+          <DsLogo :show-text="false" :size="22" inverted />
+          <span class="admin__brand-name">DigitalScope</span>
+          <span class="admin__brand-suffix">Admin</span>
+        </div>
+        <button
+          type="button"
+          class="admin__drawer-close"
+          aria-label="关闭菜单"
+          @click="closeDrawer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <label class="admin__business-label" for="admin-business-drawer">当前业务</label>
+      <select
+        id="admin-business-drawer"
+        class="admin__business"
+        :value="currentBusiness"
+        @change="
+          selectBusiness(($event.target as HTMLSelectElement).value as typeof currentBusiness)
+        "
+      >
+        <option v-for="business in businessOptions" :key="business.id" :value="business.id">
+          {{ business.name }}
+        </option>
+      </select>
+
+      <nav class="admin__drawer-nav" aria-label="管理导航" @click="onDrawerNavigate">
+        <div v-for="group in navGroups" :key="group.title" class="admin__nav-group">
+          <p class="admin__nav-title">{{ group.title }}</p>
+          <RouterLink
+            v-for="item in group.items"
+            :key="item.label"
+            v-slot="{ isActive, navigate }"
+            :to="item.to ?? '/'"
+            custom
+          >
+            <a
+              class="admin__nav-item"
+              :class="{ 'admin__nav-item--active': item.to !== undefined && isActive }"
+              :href="item.to ?? '#'"
+              @click.prevent="navigate()"
+            >
+              {{ item.label }}
+            </a>
+          </RouterLink>
+        </div>
+      </nav>
+
+      <div class="admin__sidebar-foot">
+        <button type="button" class="admin__logout" @click="handleLogout">退出登录</button>
+        <code>v{{ APP_VERSION }}</code>
+      </div>
     </div>
   </div>
   <CommandPalette :state="palette" />
@@ -140,12 +290,46 @@ async function handleLogout(): Promise<void> {
   padding: 1px 5px;
 }
 
+/* 业务切换器：侧栏顶部，桌面为业务入口的一部分 */
+.admin__business-label {
+  display: block;
+  margin: 14px 0 5px;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 550;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.admin__business {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin__business:focus-visible {
+  outline: 2px solid var(--ds-color-primary, #2456e6);
+  outline-offset: 1px;
+}
+
+.admin__business option {
+  color: #131b2c;
+  background: #fff;
+}
+
 .admin__nav {
   flex: 1;
   padding-top: 14px;
   display: flex;
   flex-direction: column;
   gap: 18px;
+  overflow-y: auto;
 }
 
 .admin__nav-title {
@@ -238,21 +422,56 @@ a.admin__nav-item:hover {
 .admin__topbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   height: 58px;
   padding: 0 28px;
   background-color: var(--ds-color-surface);
   border-bottom: 1px solid var(--ds-color-line);
 }
 
+.admin__menu {
+  display: none;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ds-color-line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ds-color-text-secondary, #55565a);
+  cursor: pointer;
+}
+
+.admin__business--bar {
+  display: none;
+  width: auto;
+  flex: none;
+  max-width: 150px;
+  padding: 6px 8px;
+  font-size: 12.5px;
+  border-color: var(--ds-color-line);
+  background-color: var(--ds-color-surface);
+  color: var(--ds-color-text, #131b2c);
+}
+
+.admin__business--bar option {
+  color: #131b2c;
+  background: #fff;
+}
+
 .admin__heading {
   font-size: 15.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .admin__topbar-meta {
   display: flex;
   gap: 8px;
+  margin-left: auto;
+  flex: none;
 }
 
 .admin__content {
@@ -260,47 +479,107 @@ a.admin__nav-item:hover {
   padding: 28px;
   max-width: 1080px;
   width: 100%;
+  min-width: 0;
+  /* 宽表在内容容器内横向滚动（§7），页面级不出横向滚动条 */
+  overflow-x: auto;
+}
+
+/* ---------------- 移动端抽屉 ---------------- */
+
+.admin__scrim {
+  position: fixed;
+  inset: 0;
+  background: rgb(9 11 16 / 0.55);
+  z-index: 40;
+}
+
+.admin__drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(300px, 86vw);
+  display: flex;
+  flex-direction: column;
+  background-color: var(--ds-color-ink-950);
+  color: rgba(255, 255, 255, 0.85);
+  padding: 16px 14px;
+  z-index: 41;
+  overflow-y: auto;
+  box-shadow: 12px 0 40px rgb(0 0 0 / 0.35);
+}
+
+.admin__drawer:focus-visible {
+  outline: 2px solid var(--ds-color-primary, #2456e6);
+}
+
+.admin__drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.admin__drawer-head .admin__brand {
+  padding: 0;
+  border-bottom: none;
+}
+
+.admin__drawer-close {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  background: none;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.admin__drawer-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.admin__drawer-nav {
+  flex: 1;
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* 抽屉打开时锁定页面滚动（body 类由 openDrawer/closeDrawer 维护） */
+:global(body.admin-drawer-open) {
+  overflow: hidden;
 }
 
 @media (max-width: 900px) {
-  .admin {
-    flex-direction: column;
-  }
-
   .admin__sidebar {
-    width: 100%;
-    padding: 12px 14px;
+    display: none;
   }
 
-  .admin__brand {
-    border-bottom: none;
-    padding-bottom: 10px;
+  .admin__menu {
+    display: inline-flex;
   }
 
-  .admin__nav {
-    flex-direction: row;
-    gap: 14px;
-    overflow-x: auto;
-    padding-bottom: 4px;
+  .admin__business--bar {
+    display: block;
   }
 
-  .admin__nav-group {
-    display: flex;
-    gap: 6px;
+  .admin__topbar {
+    padding: 0 14px;
+    gap: 8px;
   }
 
-  .admin__nav-title {
-    align-self: center;
-    padding: 0 4px;
-    white-space: nowrap;
-  }
-
-  .admin__sidebar-foot {
+  .admin__topbar-meta {
     display: none;
   }
 
   .admin__content {
-    padding: 20px;
+    padding: 16px 14px;
   }
 }
 </style>

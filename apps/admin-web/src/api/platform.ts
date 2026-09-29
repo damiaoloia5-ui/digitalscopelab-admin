@@ -58,8 +58,7 @@ export interface AuditLogsQuery {
 
 export function listAuditLogsPaged(query: AuditLogsQuery = {}): Promise<AuditLogsPage> {
   const params = new URLSearchParams()
-  if (query.product !== undefined && query.product.length > 0)
-    params.set('product', query.product)
+  if (query.product !== undefined && query.product.length > 0) params.set('product', query.product)
   if (query.action !== undefined && query.action.length > 0) params.set('action', query.action)
   if (query.before !== undefined && query.before.length > 0) params.set('before', query.before)
   params.set('pageSize', String(query.pageSize ?? 50))
