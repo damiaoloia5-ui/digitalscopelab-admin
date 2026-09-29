@@ -60,7 +60,12 @@ onMounted(() => void load())
       <div v-if="loading" class="monitoring__state">加载中…</div>
       <p v-else-if="loadError !== null" class="monitoring__error">{{ loadError }}</p>
 
-      <div v-else-if="system !== null" class="monitoring__panel">
+      <!-- B6：手动刷新（busy 态可见） -->
+      <button v-if="!loading" type="button" class="monitoring__refresh" :disabled="loading" @click="void load()">
+        刷新
+      </button>
+
+      <div v-if="!loading && system !== null && loadError === null" class="monitoring__panel">
         <dl class="monitoring__rows">
           <div class="monitoring__row">
             <dt>服务版本</dt>
@@ -164,5 +169,22 @@ onMounted(() => void load())
 .monitoring__row-extra {
   font-size: 12px;
   color: var(--ds-color-text-muted);
+}
+
+/* B6：手动刷新按钮 */
+.monitoring__refresh {
+  border: 1px solid var(--ds-border, #cbd5e1);
+  background: var(--ds-bg, #fff);
+  border-radius: 6px;
+  font-size: 12.5px;
+  padding: 4px 12px;
+  cursor: pointer;
+  color: var(--ds-text, #1e293b);
+  margin-bottom: 12px;
+}
+
+.monitoring__refresh:hover:not(:disabled) {
+  border-color: var(--ds-primary, #2563eb);
+  color: var(--ds-primary, #2563eb);
 }
 </style>
