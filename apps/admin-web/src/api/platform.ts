@@ -42,6 +42,30 @@ export function listAuditLogs(): Promise<{ items: AdminActionLogItem[] }> {
   return api.get<{ items: AdminActionLogItem[] }>('/api/v1/admin/logs')
 }
 
+/** P3-1：分页+过滤的 logs 查询（后端 cursor 延续） */
+export interface AuditLogsPage {
+  items: AdminActionLogItem[]
+  nextCursor: string | null
+  total: number
+}
+
+export interface AuditLogsQuery {
+  product?: string
+  action?: string
+  before?: string
+  pageSize?: number
+}
+
+export function listAuditLogsPaged(query: AuditLogsQuery = {}): Promise<AuditLogsPage> {
+  const params = new URLSearchParams()
+  if (query.product !== undefined && query.product.length > 0)
+    params.set('product', query.product)
+  if (query.action !== undefined && query.action.length > 0) params.set('action', query.action)
+  if (query.before !== undefined && query.before.length > 0) params.set('before', query.before)
+  params.set('pageSize', String(query.pageSize ?? 50))
+  return api.get<AuditLogsPage>(`/api/v1/admin/logs?${params.toString()}`)
+}
+
 export function getSystemStatus(): Promise<AdminSystemData> {
   return api.get<AdminSystemData>('/api/v1/admin/system')
 }
