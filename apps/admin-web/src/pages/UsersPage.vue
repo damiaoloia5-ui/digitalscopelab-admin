@@ -19,6 +19,13 @@ const actionError = ref<string | null>(null)
 
 const PROVIDER_LABEL: Record<string, string> = { PHONE: '手机', WECHAT: '微信', EMAIL: '邮箱' }
 
+/** P3-2：空态的清空搜索操作 */
+function clearSearch(): void {
+  search.value = ''
+  page.value = 1
+  void load()
+}
+
 async function load(): Promise<void> {
   loading.value = true
   actionError.value = null
@@ -79,6 +86,30 @@ onMounted(() => void load())
 
       <p v-if="actionError !== null" class="users__error" role="alert">{{ actionError }}</p>
       <div v-if="loading" class="users__state">加载中…</div>
+
+      <!-- P3-2：0 结果真实空态（搜索无果 vs 全库为空区分） -->
+      <div v-else-if="users.length === 0" class="users__empty">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="1.5" opacity="0.2" />
+          <path d="M13 16c0-4 3-7 7-7s7 3 7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.4" />
+          <circle cx="16" cy="22" r="1.5" fill="currentColor" opacity="0.4" />
+          <circle cx="24" cy="22" r="1.5" fill="currentColor" opacity="0.4" />
+          <path d="M16 27c1.2 1 2.5 1.5 4 1.5s2.8-.5 4-1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.4" />
+        </svg>
+        <p class="users__empty-title">
+          {{ search.length > 0 ? '没有匹配的用户' : '暂无注册用户' }}
+        </p>
+        <p class="users__empty-desc">
+          {{
+            search.length > 0
+              ? '换个关键词试试，或清空搜索查看全部用户。'
+              : '有新用户注册后会出现在这里。'
+          }}
+        </p>
+        <button v-if="search.length > 0" type="button" class="users__empty-reset" @click="clearSearch">
+          清空搜索
+        </button>
+      </div>
 
       <table v-else class="users__table">
         <thead>
@@ -286,5 +317,46 @@ onMounted(() => void load())
   gap: 12px;
   font-size: 13px;
   color: var(--ds-color-text-secondary);
+}
+
+/* P3-2：空态 UX */
+.users__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 56px 24px;
+  text-align: center;
+  color: var(--ds-color-text-muted);
+}
+
+.users__empty-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ds-color-text-secondary);
+  margin: 8px 0 0;
+}
+
+.users__empty-desc {
+  font-size: 13px;
+  color: var(--ds-color-text-muted);
+  margin: 0;
+}
+
+.users__empty-reset {
+  margin-top: 12px;
+  border: 1px solid var(--ds-color-line);
+  background: #fff;
+  border-radius: 6px;
+  font-size: 12.5px;
+  padding: 5px 14px;
+  cursor: pointer;
+  color: var(--ds-color-text-secondary);
+}
+
+.users__empty-reset:hover {
+  border-color: var(--ds-color-primary);
+  color: var(--ds-color-primary-strong);
 }
 </style>
