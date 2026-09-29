@@ -18,6 +18,8 @@ import AdminLayout from '@/layouts/AdminLayout.vue'
 
 const services = ref<MainServiceItem[]>([])
 const tools = ref<MainToolItem[]>([])
+/** P3-3：工具分组列表（新增工具下拉用） */
+const toolGroups = ref<Array<{ id: string; label: { zhCN: string } }>>([])
 const toolGroupLabels = ref<Record<string, string>>({})
 const savingToolId = ref<string | null>(null)
 const loading = ref(true)
@@ -43,6 +45,7 @@ async function load(): Promise<void> {
     const [data, toolData] = await Promise.all([listMainServices(), listMainTools()])
     services.value = data.items
     tools.value = toolData.tools
+    toolGroups.value = toolData.groups
     toolGroupLabels.value = Object.fromEntries(
       toolData.groups.map((group) => [group.id, group.label.zhCN]),
     )
@@ -116,6 +119,59 @@ async function saveTool(tool: MainToolItem): Promise<void> {
   }
 }
 
+/* ---------------- P3-3：新增工具（PUT upsert——新 id 即创建） ---------------- */
+
+const showToolCreate = ref(false)
+const newTool = reactive({
+  id: '',
+  groupId: '',
+  name: '',
+  status: 'development',
+  taglineZh: '',
+  taglineEn: '',
+  visibility: 'HIDDEN',
+  order: 99,
+})
+
+async function createTool(): Promise<void> {
+  actionError.value = null
+  if (!/^[a-z0-9-]+$/.test(newTool.id)) {
+    actionError.value = '工具 id 只允许小写字母/数字/连字符'
+    return
+  }
+  if (newTool.groupId.length === 0) {
+    actionError.value = '请选择工具分组'
+    return
+  }
+  if (newTool.name.trim().length === 0) {
+    actionError.value = '请填写工具名称'
+    return
+  }
+  savingToolId.value = '__creating__'
+  try {
+    await saveMainTool({
+      id: newTool.id,
+      groupId: newTool.groupId,
+      name: newTool.name.trim(),
+      status: newTool.status,
+      tagline: { zhCN: newTool.taglineZh.trim(), enUS: newTool.taglineEn.trim() },
+      visibility: newTool.visibility,
+      order: newTool.order,
+    } as unknown as MainToolItem)
+    await load()
+    showToolCreate.value = false
+    newTool.id = ''
+    newTool.name = ''
+    newTool.taglineZh = ''
+    newTool.taglineEn = ''
+    newTool.order = 99
+  } catch (thrown) {
+    actionError.value = thrown instanceof ApiClientError ? thrown.message : '创建失败'
+  } finally {
+    savingToolId.value = null
+  }
+}
+
 async function remove(service: MainServiceItem): Promise<void> {
   if (!window.confirm(`确定删除服务「${service.id}」？`)) return
   actionError.value = null
@@ -145,10 +201,71 @@ onMounted(() => void load())
       <div v-if="loading" class="mservices__state">加载中…</div>
 
       <div v-if="!loading" class="mservices__toolsmatrix">
-        <h2 class="mservices__tools-title">
-          工具矩阵（{{ tools.length }}）· 公开可见
-          {{ tools.filter((t) => t.visibility === 'PUBLIC').length }}
-        </h2>
+        <div class="mservices__tools-head">
+          <h2 class="mservices__tools-title">
+            工具矩阵（{{ tools.length }}）· 公开可见
+            {{ tools.filter((t) => t.visibility === 'PUBLIC').length }}
+          </h2>
+          <!-- P3-3：新增工具入口（PUT upsert 语义——新 id 即创建） -->
+          <button type="button" class="mservices__add-tool" @click="showToolCreate = !showToolCreate">
+            {{ showToolCreate ? '收起' : '＋ 新增工具' }}
+          </button>
+        </div>
+
+        <!-- P3-3：新增工具表单 -->
+        <form v-if="showToolCreate" class="mservices__tool-form" @submit.prevent="void createTool()">
+          <div class="mservices__form-row">
+            <label class="mservices__form-field">
+              <span>id *</span>
+              <input v-model="newTool.id" type="text" placeholder="如 json-formatter" />
+            </label>
+            <label class="mservices__form-field">
+              <span>分组 *</span>
+              <select v-model="newTool.groupId">
+                <option value="" disabled>选择分组</option>
+                <option v-for="group in toolGroups" :key="group.id" :value="group.id">
+                  {{ toolGroupLabels[group.id] ?? group.id }}
+                </option>
+              </select>
+            </label>
+            <label class="mservices__form-field">
+              <span>名称 *</span>
+              <input v-model="newTool.name" type="text" placeholder="如 JSON Formatter" />
+            </label>
+            <label class="mservices__form-field">
+              <span>状态</span>
+              <select v-model="newTool.status">
+                <option v-for="status in STATUSES" :key="status" :value="status">{{ status }}</option>
+              </select>
+            </label>
+            <label class="mservices__form-field">
+              <span>可见性</span>
+              <select v-model="newTool.visibility">
+                <option v-for="visibility in VISIBILITIES" :key="visibility" :value="visibility">
+                  {{ visibility }}
+                </option>
+              </select>
+            </label>
+            <label class="mservices__form-field">
+              <span>排序</span>
+              <input v-model.number="newTool.order" type="number" min="0" max="999" />
+            </label>
+          </div>
+          <div class="mservices__form-row">
+            <label class="mservices__form-field mservices__form-field--wide">
+              <span>简介（中文）</span>
+              <input v-model="newTool.taglineZh" type="text" placeholder="一句话描述" />
+            </label>
+            <label class="mservices__form-field mservices__form-field--wide">
+              <span>Tagline (English)</span>
+              <input v-model="newTool.taglineEn" type="text" placeholder="One-line description" />
+            </label>
+          </div>
+          <button type="submit" class="mservices__tool-create-btn" :disabled="savingToolId === '__creating__'">
+            {{ savingToolId === '__creating__' ? '创建中…' : '创建工具' }}
+          </button>
+        </form>
+
         <table class="mservices__tools-table">
           <thead>
             <tr>
@@ -450,5 +567,94 @@ onMounted(() => void load())
   color: #b42318;
   font-size: 12.5px;
   cursor: pointer;
+}
+
+/* P3-3：新增工具 */
+.mservices__tools-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.mservices__add-tool {
+  border: 1px solid var(--ds-color-primary);
+  background: var(--ds-color-primary);
+  color: #fff;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 14px;
+  cursor: pointer;
+}
+
+.mservices__add-tool:hover {
+  background: var(--ds-color-primary-strong);
+}
+
+.mservices__tool-form {
+  border: 1px solid var(--ds-color-line);
+  border-radius: var(--ds-radius-sm);
+  padding: 14px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mservices__form-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mservices__form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 120px;
+}
+
+.mservices__form-field--wide {
+  flex: 2;
+  min-width: 200px;
+}
+
+.mservices__form-field span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ds-color-text-muted);
+}
+
+.mservices__form-field input,
+.mservices__form-field select {
+  border: 1px solid var(--ds-color-line);
+  border-radius: 6px;
+  font-size: 13px;
+  padding: 5px 10px;
+}
+
+.mservices__form-field input:focus,
+.mservices__form-field select:focus {
+  outline: none;
+  border-color: var(--ds-color-primary);
+}
+
+.mservices__tool-create-btn {
+  align-self: flex-start;
+  border: 1px solid var(--ds-color-primary);
+  background: var(--ds-color-primary);
+  color: #fff;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 18px;
+  cursor: pointer;
+}
+
+.mservices__tool-create-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 </style>
