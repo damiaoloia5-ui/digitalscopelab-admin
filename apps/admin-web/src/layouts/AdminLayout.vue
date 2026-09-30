@@ -7,6 +7,7 @@ import { APP_VERSION } from '@digitalscopelab/config'
 import { DsLogo } from '@digitalscopelab/ui'
 
 import CommandPalette from '@/components/CommandPalette.vue'
+import AdminRail from '@/components/AdminRail.vue'
 import { provideCommandPalette } from '@/composables/command-palette'
 import { useBusiness } from '@/composables/use-business'
 import { useAdminUserStore } from '@/stores/admin-user'
@@ -176,7 +177,10 @@ async function handleLogout(): Promise<void> {
         </div>
       </header>
       <main class="admin__content">
-        <slot />
+        <div class="admin__page">
+          <slot />
+        </div>
+        <AdminRail class="admin__rail" />
       </main>
     </div>
 
@@ -260,23 +264,51 @@ async function handleLogout(): Promise<void> {
   position: relative;
 }
 
-/* 内容区环境层：蓝图网格 + 顶部品牌光晕（fixed，内容之下） */
+/* 内容区环境层（用户指示：不要网格线，要背景元素）：
+   点阵 + 双品牌光晕 + 角落刻度环装饰元素 */
 .admin__stage {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(640px 280px at 68% -60px, rgb(36 86 230 / 6%), transparent 70%),
-    radial-gradient(520px 240px at 12% 110%, rgb(124 92 255 / 4%), transparent 70%),
-    linear-gradient(rgb(16 24 40 / 3.5%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(16 24 40 / 3.5%) 1px, transparent 1px);
+    radial-gradient(640px 280px at 68% -60px, rgb(36 86 230 / 7%), transparent 70%),
+    radial-gradient(520px 240px at 8% 108%, rgb(124 92 255 / 5%), transparent 70%),
+    radial-gradient(rgb(16 24 40 / 9%) 1px, transparent 1.5px);
   background-size:
     auto,
     auto,
-    32px 32px,
-    32px 32px;
-  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.9), rgb(0 0 0 / 0.5) 45%, rgb(0 0 0 / 0.8));
+    26px 26px;
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.4) 45%, rgb(0 0 0 / 0.7));
+}
+
+/* 背景装饰元素：右上角大刻度环 + 左下角同心弧（呼应品牌语言） */
+.admin__stage::before,
+.admin__stage::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+}
+
+.admin__stage::before {
+  top: -170px;
+  right: -130px;
+  width: 460px;
+  height: 460px;
+  border: 1.5px solid rgb(36 86 230 / 10%);
+  box-shadow:
+    inset 0 0 0 60px transparent,
+    0 0 0 64px rgb(36 86 230 / 4%),
+    0 0 0 128px rgb(36 86 230 / 2.5%);
+}
+
+.admin__stage::after {
+  bottom: -190px;
+  left: -150px;
+  width: 420px;
+  height: 420px;
+  border: 1.5px dashed rgb(124 92 255 / 12%);
+  box-shadow: 0 0 0 70px rgb(124 92 255 / 3%);
 }
 
 .admin > .admin__sidebar,
@@ -532,11 +564,31 @@ a.admin__nav-item:hover {
 .admin__content {
   flex: 1;
   padding: 28px;
-  max-width: 1080px;
   width: 100%;
   min-width: 0;
+  /* 全宽双栏（模板排版逻辑：主列 + 右侧信息栏），宽屏两侧不再空白 */
+  display: flex;
+  gap: 22px;
+  align-items: flex-start;
+}
+
+.admin__page {
+  flex: 1;
+  min-width: 0;
+  max-width: 1160px;
   /* 宽表在内容容器内横向滚动（§7），页面级不出横向滚动条 */
   overflow-x: auto;
+}
+
+.admin__rail {
+  flex: none;
+}
+
+/* 窄于 1280px：信息栏收起，回到单列全宽 */
+@media (max-width: 1279px) {
+  .admin__rail {
+    display: none;
+  }
 }
 
 /* ---------------- 移动端抽屉 ---------------- */
