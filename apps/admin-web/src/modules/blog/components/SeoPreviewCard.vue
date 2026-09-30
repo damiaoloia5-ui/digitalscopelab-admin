@@ -88,7 +88,7 @@ const descriptionRule = computed(() => {
 
 <template>
   <div class="seo-card">
-    <p class="seo-card__label">serp preview</p>
+    <p class="seo-card__label">搜索结果预览</p>
     <div class="seo-serp">
       <p class="seo-serp__site">DigitalScopeLab</p>
       <p class="seo-serp__url">{{ serpUrl }}</p>
@@ -96,7 +96,7 @@ const descriptionRule = computed(() => {
       <p class="seo-serp__desc">{{ serpDescription }}</p>
     </div>
 
-    <p class="seo-card__label">og preview</p>
+    <p class="seo-card__label">分享卡片预览</p>
     <div class="seo-og">
       <div class="seo-og__image" aria-hidden="true">
         <span class="seo-og__placeholder">1200 × 630 封面占位</span>

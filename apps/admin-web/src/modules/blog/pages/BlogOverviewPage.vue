@@ -181,7 +181,7 @@ watch(dashboard, (data) => {
         <template v-else-if="dashboard !== null">
           <!-- WRITING STATS（本周，v1.1 / Audit #1） -->
           <section class="au-section">
-            <p class="au-section-label">this week · writing stats</p>
+            <p class="au-section-label">本周 · 写作统计</p>
             <div class="au-health">
               <div class="au-health__cell">
                 <span class="au-health__value">{{
@@ -206,7 +206,7 @@ watch(dashboard, (data) => {
 
           <!-- CONTINUE WRITING -->
           <section class="au-section">
-            <p class="au-section-label">continue writing</p>
+            <p class="au-section-label">继续写作</p>
 
             <div v-if="dashboard.continueWriting.length === 0" class="au-cw-empty">
               <span>开始写第一篇文章 —— 从一个标题开始。</span>
@@ -234,7 +234,7 @@ watch(dashboard, (data) => {
                     <span class="au-kind">{{ item.kind }}</span>
                   </div>
                   <div class="au-cw-card__meta">
-                    <span class="au-meta">Draft</span>
+                    <span class="au-meta">草稿</span>
                     <span class="au-meta">{{ formatRelativeTime(item.updatedAt) }}</span>
                     <span class="au-meta">{{ formatWordCount(item.wordCount) }}</span>
                     <span class="au-meta">{{ item.locale }}</span>
@@ -252,7 +252,7 @@ watch(dashboard, (data) => {
 
           <!-- QUICK CREATE -->
           <section class="au-section">
-            <p class="au-section-label">quick create</p>
+            <p class="au-section-label">快速创建</p>
             <div class="au-quick">
               <button
                 v-for="card in QUICK_CARDS"
@@ -288,7 +288,7 @@ watch(dashboard, (data) => {
 
           <!-- SERIES PROGRESS -->
           <section v-if="dashboard.seriesProgress.length > 0" class="au-section">
-            <p class="au-section-label">series progress</p>
+            <p class="au-section-label">系列进度</p>
             <div class="au-series">
               <div
                 v-for="series in dashboard.seriesProgress"
@@ -357,7 +357,7 @@ watch(dashboard, (data) => {
               class="au-section"
               style="flex: 1.4"
             >
-              <p class="au-section-label">recent published</p>
+              <p class="au-section-label">最近发布</p>
               <div class="au-recent">
                 <div
                   v-for="item in dashboard.recentPublished"
@@ -374,7 +374,7 @@ watch(dashboard, (data) => {
             </section>
 
             <section class="au-section" style="flex: 1">
-              <p class="au-section-label">draft health</p>
+              <p class="au-section-label">草稿健康度</p>
               <div class="au-health">
                 <RouterLink class="au-health__cell" to="/blog/posts?status=DRAFT">
                   <span class="au-health__value au-health__value--warn">{{

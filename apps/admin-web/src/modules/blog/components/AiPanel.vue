@@ -129,7 +129,7 @@ onBeforeUnmount(() => {
   <div v-if="open" class="ai-mask" @click="emit('close')"></div>
   <aside v-if="open" class="ai-drawer" aria-label="AI 面板">
     <header class="ai-drawer__head">
-      <span class="au-section-label">ai assist</span>
+      <span class="au-section-label">AI 助手</span>
       <button type="button" class="au-mini-btn" @click="emit('close')">关闭</button>
     </header>
 
@@ -180,7 +180,7 @@ onBeforeUnmount(() => {
 
     <!-- SEO Description -->
     <section class="ai-block">
-      <p class="ai-block__title">SEO Description <span class="ai-block__local">本地</span></p>
+      <p class="ai-block__title">SEO 描述 <span class="ai-block__local">本地</span></p>
       <p v-if="seoDescription === null" class="ins-hint">正文还没有可用段落。</p>
       <template v-else>
         <p class="ai-text">{{ seoDescription }}</p>

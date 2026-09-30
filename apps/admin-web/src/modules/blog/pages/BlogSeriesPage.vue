@@ -311,7 +311,7 @@ const STATUS_TEXT: Record<string, string> = {
         </div>
 
         <section v-else class="au-section">
-          <p class="au-section-label">series workspace</p>
+          <p class="au-section-label">系列工作台</p>
           <div class="sw-list">
             <article v-for="entry in series" :key="entry.id" class="sw-card">
               <button type="button" class="sw-card__head" @click="toggleExpand(entry.slug)">
@@ -384,7 +384,7 @@ const STATUS_TEXT: Record<string, string> = {
 
         <!-- 创建系列 -->
         <section class="au-section">
-          <p class="au-section-label">new series</p>
+          <p class="au-section-label">新建系列</p>
           <div class="sw-create">
             <DsInput v-model="creatingForm.title" label="新系列标题" :maxlength="200" />
             <DsInput
@@ -410,7 +410,7 @@ const STATUS_TEXT: Record<string, string> = {
     ></div>
     <div v-if="addDialog !== null" class="imp-picker" role="dialog" aria-modal="true">
       <header class="imp-picker__head">
-        <span class="au-section-label">add post to「{{ addDialog.title }}」</span>
+        <span class="au-section-label">添加文章到「{{ addDialog.title }}」</span>
         <button type="button" class="au-mini-btn" @click="addDialog = null">取消</button>
       </header>
       <input

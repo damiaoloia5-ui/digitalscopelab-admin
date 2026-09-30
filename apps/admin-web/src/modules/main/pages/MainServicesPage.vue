@@ -338,7 +338,7 @@ onMounted(() => void load())
             <DsTag :tone="service.status === 'online' ? 'success' : 'neutral'">
               {{ service.status }}
             </DsTag>
-            <DsTag v-if="service.featured" tone="warning">featured</DsTag>
+            <DsTag v-if="service.featured" tone="warning">精选</DsTag>
             <DsTag :tone="service.visibility === 'PUBLIC' ? 'success' : 'neutral'">
               {{ service.visibility }}
             </DsTag>

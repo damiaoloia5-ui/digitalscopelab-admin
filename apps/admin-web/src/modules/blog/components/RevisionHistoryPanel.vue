@@ -128,7 +128,7 @@ async function restore(revisionId: string): Promise<void> {
   <div v-if="open" class="rev-mask" @click="emit('close')"></div>
   <aside v-if="open" class="rev-drawer" aria-label="Revision 历史">
     <header class="rev-drawer__head">
-      <span class="au-section-label">history</span>
+      <span class="au-section-label">修订历史</span>
       <button type="button" class="au-mini-btn" @click="emit('close')">关闭</button>
     </header>
 
@@ -154,8 +154,8 @@ async function restore(revisionId: string): Promise<void> {
             }}</span>
             <span class="au-meta">{{ formatTime(item.createdAt) }}</span>
             <span class="au-meta">{{ item.contentLength.toLocaleString() }} 字</span>
-            <span v-if="selected[0] === item.id" class="au-chip">from</span>
-            <span v-if="selected[1] === item.id" class="au-chip">to</span>
+            <span v-if="selected[0] === item.id" class="au-chip">起点</span>
+            <span v-if="selected[1] === item.id" class="au-chip">终点</span>
           </span>
           <span class="rev-item__preview">{{ item.contentHead }}</span>
         </button>

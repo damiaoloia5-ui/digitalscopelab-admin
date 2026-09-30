@@ -153,7 +153,7 @@ const seoDescriptionRatio = computed(() =>
 
 <template>
   <aside class="pe-inspector">
-    <p class="au-section-label">inspector</p>
+    <p class="au-section-label">属性面板</p>
 
     <!-- CONTENT -->
     <section class="ins-group">

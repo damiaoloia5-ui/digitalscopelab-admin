@@ -268,15 +268,15 @@ onMounted(() => {
 
         <!-- 源健康明细（§8：双主题可读；保留完整明细表） -->
         <section class="intel__section">
-          <p class="intel__label">sources · health</p>
+          <p class="intel__label">数据源 · 健康度</p>
           <table v-if="sourceHealth.length > 0" class="intel__health">
             <thead>
               <tr>
-                <th>code</th>
-                <th>health</th>
-                <th>fails</th>
-                <th>last fetched</th>
-                <th>last error</th>
+                <th>代码</th>
+                <th>健康度</th>
+                <th>失败次数</th>
+                <th>最近抓取</th>
+                <th>最近错误</th>
               </tr>
             </thead>
             <tbody>

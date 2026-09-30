@@ -605,7 +605,7 @@ function onInputChange(event: Event): void {
 
         <!-- Step 1：来源 -->
         <section v-if="stage === 'idle'" class="au-section">
-          <p class="au-section-label">source</p>
+          <p class="au-section-label">来源</p>
           <div
             class="imp-drop"
             :class="{ 'imp-drop--active': dragActive }"
@@ -658,14 +658,14 @@ function onInputChange(event: Event): void {
 
         <!-- 解析中 -->
         <section v-else-if="stage === 'parsing'" class="au-section">
-          <p class="au-section-label">parsing</p>
+          <p class="au-section-label">解析中</p>
           <p class="imp-hint">正在解析 {{ sourceName }}…（重组件按需加载）</p>
         </section>
 
         <!-- Step 2：Review -->
         <template v-else>
           <section class="au-section">
-            <p class="au-section-label">review · {{ SOURCE_LABEL[parsed.source] }}</p>
+            <p class="au-section-label">预检 · {{ SOURCE_LABEL[parsed.source] }}</p>
             <div class="imp-stats">
               <div class="imp-stats__cell">
                 <span class="imp-stats__value">{{ parsed.title || '（未识别）' }}</span>
@@ -707,7 +707,7 @@ function onInputChange(event: Event): void {
 
           <!-- 图片转存 -->
           <section v-if="parsed.images.length > 0" class="au-section">
-            <p class="au-section-label">images（{{ parsed.images.length }}）</p>
+            <p class="au-section-label">图片（{{ parsed.images.length }}）</p>
             <div
               v-for="(image, index) in parsed.images"
               :key="index"
@@ -732,7 +732,7 @@ function onInputChange(event: Event): void {
 
           <!-- 内容预览 -->
           <section class="au-section">
-            <p class="au-section-label">content preview</p>
+            <p class="au-section-label">内容预览</p>
             <pre class="imp-preview"
               >{{ parsed.markdown.slice(0, 2000)
               }}{{ parsed.markdown.length > 2000 ? '\n…（预览截断，导入为全文）' : '' }}</pre>
@@ -740,15 +740,15 @@ function onInputChange(event: Event): void {
 
           <!-- 目标选择 -->
           <section class="au-section">
-            <p class="au-section-label">target</p>
+            <p class="au-section-label">目标</p>
             <div class="imp-target">
               <label class="imp-target__option">
                 <input v-model="target" type="radio" value="new" />
                 <span>新建文章</span>
                 <select v-model="newKind" class="imp-target__kind" :disabled="target !== 'new'">
-                  <option value="ARTICLE">Article</option>
-                  <option value="NOTE">Note</option>
-                  <option value="DEVLOG">Devlog</option>
+                  <option value="ARTICLE">文章</option>
+                  <option value="NOTE">笔记</option>
+                  <option value="DEVLOG">开发日志</option>
                 </select>
               </label>
               <label
@@ -790,7 +790,7 @@ function onInputChange(event: Event): void {
     <div v-if="xlsx.open" class="imp-picker-mask" @click="xlsx.open = false"></div>
     <div v-if="xlsx.open" class="imp-picker" role="dialog" aria-modal="true">
       <header class="imp-picker__head">
-        <span class="au-section-label">worksheet</span>
+        <span class="au-section-label">工作表</span>
         <button type="button" class="au-mini-btn" @click="xlsx.open = false">取消</button>
       </header>
 

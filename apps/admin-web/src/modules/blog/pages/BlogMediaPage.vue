@@ -479,7 +479,7 @@ registerCommands('blog-media-page', [
 
         <!-- 上传队列 -->
         <section v-if="uploads.length > 0" class="au-section">
-          <p class="au-section-label">upload queue</p>
+          <p class="au-section-label">上传队列</p>
           <div
             v-for="entry in uploads"
             :key="entry.id"
@@ -534,7 +534,7 @@ registerCommands('blog-media-page', [
     ></div>
     <aside v-if="sheet.open && sheet.item !== null" class="mdm-sheet" aria-label="媒体详情">
       <header class="mdm-sheet__head">
-        <span class="au-section-label">media detail</span>
+        <span class="au-section-label">媒体详情</span>
         <button type="button" class="au-mini-btn" @click="sheet.open = false">关闭</button>
       </header>
 

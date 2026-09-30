@@ -697,7 +697,7 @@ registerCommands('blog-editor', [
         class="au-mini-btn"
         @click="inspectorOpen = !inspectorOpen"
       >
-        Inspector
+        属性面板
       </button>
 
       <button

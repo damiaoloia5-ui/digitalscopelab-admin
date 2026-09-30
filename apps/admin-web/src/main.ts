@@ -1,4 +1,5 @@
 import '@digitalscopelab/ui'
+import { installRouteProgress } from '@digitalscopelab/ui'
 import './styles/admin-theme.css'
 
 import { createPinia } from 'pinia'
@@ -6,5 +7,9 @@ import { createApp } from 'vue'
 
 import App from './App.vue'
 import router from './router'
+
+// 路由懒加载期间显示顶部进度条（App.vue 的 <DsRouteProgress /> 依赖本安装；
+// 缺失时 progress 恒为 0，切页在旧页淡出后只剩白屏——上线前人工查验 #5）
+installRouteProgress(router)
 
 createApp(App).use(createPinia()).use(router).mount('#app')

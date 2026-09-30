@@ -104,7 +104,7 @@ async function handleLogout(): Promise<void> {
 
       <nav class="admin__nav" aria-label="管理导航">
         <span v-if="publicConfig.environment === 'staging'" class="env-flag" title="Staging 环境"
-          >STAGING</span
+          >预发环境</span
         >
         <div v-for="group in navGroups" :key="group.title" class="admin__nav-group">
           <p class="admin__nav-title">{{ group.title }}</p>

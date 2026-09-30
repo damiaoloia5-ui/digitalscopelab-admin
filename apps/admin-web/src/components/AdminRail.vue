@@ -67,7 +67,7 @@ onBeforeUnmount(() => {
           <span>环境</span><b class="rail__env">{{ system.environment }}</b>
         </li>
         <li>
-          <span>Node</span><b>{{ system.nodeVersion }}</b>
+          <span>Node 版本</span><b>{{ system.nodeVersion }}</b>
         </li>
         <li>
           <span>运行时长</span><b>{{ formatUptime(system.uptimeSeconds) }}</b>

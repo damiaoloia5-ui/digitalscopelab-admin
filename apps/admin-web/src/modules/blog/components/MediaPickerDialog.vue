@@ -118,7 +118,7 @@ function pick(item: BlogMediaItem): void {
     <div v-if="open" class="mpk-mask" @click="emit('close')"></div>
     <div v-if="open" class="mpk" role="dialog" aria-modal="true" aria-label="插入图片">
       <header class="mpk__head">
-        <span class="au-section-label">insert image</span>
+        <span class="au-section-label">插入图片</span>
         <div style="display: flex; gap: 8px">
           <button
             type="button"

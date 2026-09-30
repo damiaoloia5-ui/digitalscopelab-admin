@@ -151,7 +151,7 @@ onMounted(() => {
 
         <template v-else>
           <section class="au-section">
-            <p class="au-section-label">categories（{{ categories.length }}）</p>
+            <p class="au-section-label">分类（{{ categories.length }}）</p>
             <table class="btax__table">
               <thead>
                 <tr>
@@ -199,7 +199,7 @@ onMounted(() => {
           </section>
 
           <section class="au-section">
-            <p class="au-section-label">tags（{{ filteredTags.length }}/{{ tags.length }}）</p>
+            <p class="au-section-label">标签（{{ filteredTags.length }}/{{ tags.length }}）</p>
 
             <div class="btax__bar">
               <input
@@ -265,7 +265,7 @@ onMounted(() => {
     ></div>
     <div v-if="mergeDialog !== null" class="imp-picker" role="dialog" aria-modal="true">
       <header class="imp-picker__head">
-        <span class="au-section-label">merge tag</span>
+        <span class="au-section-label">合并标签</span>
         <button type="button" class="au-mini-btn" @click="mergeDialog = null">取消</button>
       </header>
       <p class="ins-hint">

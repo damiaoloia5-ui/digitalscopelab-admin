@@ -13,7 +13,7 @@ const emit = defineEmits<{ select: [node: OutlineNode] }>()
 
 <template>
   <div class="pe-outline">
-    <p class="au-section-label">outline</p>
+    <p class="au-section-label">大纲</p>
 
     <nav aria-label="文档大纲">
       <p v-if="outline.nodes.length === 0" class="pe-outline__empty">
@@ -34,7 +34,7 @@ const emit = defineEmits<{ select: [node: OutlineNode] }>()
     </nav>
 
     <div v-if="outline.warnings.length > 0" class="pe-outline__warnings">
-      <p class="au-section-label">structure</p>
+      <p class="au-section-label">结构</p>
       <p v-for="(warning, index) in outline.warnings" :key="index" class="pe-outline__warning">
         {{ warning.detail }}
       </p>
