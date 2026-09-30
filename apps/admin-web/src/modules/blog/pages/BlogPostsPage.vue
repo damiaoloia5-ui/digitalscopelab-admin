@@ -6,7 +6,13 @@ import { ApiClientError } from '@digitalscopelab/api-client'
 import type { BlogPostKind, BlogPostListItem, BlogPostStatus } from '@digitalscopelab/types'
 import { DsButton, DsTag } from '@digitalscopelab/ui'
 
-import { createBlogPost, listBlogPosts, publishBlogPost, unpublishBlogPost } from '@/api/blog'
+import {
+  createBlogPost,
+  createBlogPostTranslation,
+  listBlogPosts,
+  publishBlogPost,
+  unpublishBlogPost,
+} from '@/api/blog'
 import { registerCommands } from '@/composables/command-palette'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 
@@ -112,6 +118,27 @@ async function createDraft(): Promise<void> {
   }
 }
 
+/** BLOG-TRANSLATION：为一篇文章创建对侧语言译稿（DRAFT），创建后跳转译稿编辑 */
+async function translatePost(post: BlogPostListItem): Promise<void> {
+  actionError.value = null
+  const target = post.locale === 'zh-CN' ? 'en-US' : 'zh-CN'
+  const targetName = target === 'en-US' ? '英文' : '中文'
+  if (
+    !window.confirm(
+      `为「${post.title}」创建${targetName}译稿？
+译稿以草稿落库（内容为原文拷贝，供人工翻译改写），发布后语言切换自动互跳。`,
+    )
+  ) {
+    return
+  }
+  try {
+    const draft = await createBlogPostTranslation(post.id, target)
+    void router.push(`/blog/posts/${draft.id}`)
+  } catch (thrown) {
+    actionError.value = thrown instanceof ApiClientError ? thrown.message : '创建译稿失败'
+  }
+}
+
 function formatDate(iso: string | null): string {
   if (iso === null) return '—'
   return new Date(iso).toLocaleString('zh-CN', { dateStyle: 'short', timeStyle: 'short' })
@@ -203,9 +230,17 @@ watch(posts, (items) => {
               </span>
             </td>
             <td>{{ formatDate(post.publishedAt) }}</td>
-            <td>
+            <td class="bposts__actions">
               <button type="button" class="bposts__action" @click="togglePublish(post)">
                 {{ post.status === 'PUBLISHED' ? '下线' : '发布' }}
+              </button>
+              <button
+                type="button"
+                class="bposts__action"
+                :title="`创建${post.locale === 'zh-CN' ? '英文' : '中文'}译稿（同 slug 双语形态）`"
+                @click="translatePost(post)"
+              >
+                译稿
               </button>
             </td>
           </tr>
@@ -333,6 +368,13 @@ watch(posts, (items) => {
 .bposts__action:hover {
   border-color: var(--ds-color-primary);
   color: var(--ds-color-primary-strong);
+}
+
+.bposts__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
 }
 
 .bposts__pager {

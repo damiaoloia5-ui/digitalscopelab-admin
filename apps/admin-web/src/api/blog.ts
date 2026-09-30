@@ -51,6 +51,16 @@ export function getBlogPost(id: string): Promise<BlogPostDetail> {
   return api.get<BlogPostDetail>(`/api/v1/admin/blog/posts/${id}`)
 }
 
+/** BLOG-TRANSLATION：为文章创建对侧语言译稿（DRAFT；同 slug 同 translationGroupId） */
+export function createBlogPostTranslation(
+  id: string,
+  targetLocale = 'en-US',
+): Promise<BlogPostDetail> {
+  return api.post<BlogPostDetail>(`/api/v1/admin/blog/posts/${id}/translations`, {
+    targetLocale,
+  })
+}
+
 export interface BlogPostSaveInput {
   title?: string
   slug?: string
