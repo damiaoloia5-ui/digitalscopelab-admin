@@ -78,6 +78,8 @@ async function handleLogout(): Promise<void> {
 <template>
   <slot v-if="hideShell" />
   <div v-else class="admin">
+    <!-- 视觉层：内容区蓝图网格 + 品牌环境光（纯装饰，随主题） -->
+    <div class="admin__stage" aria-hidden="true" />
     <aside class="admin__sidebar">
       <div class="admin__brand">
         <DsLogo :show-text="false" :size="24" inverted />
@@ -255,6 +257,32 @@ async function handleLogout(): Promise<void> {
 .admin {
   display: flex;
   min-height: 100dvh;
+  position: relative;
+}
+
+/* 内容区环境层：蓝图网格 + 顶部品牌光晕（fixed，内容之下） */
+.admin__stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(640px 280px at 68% -60px, rgb(36 86 230 / 6%), transparent 70%),
+    radial-gradient(520px 240px at 12% 110%, rgb(124 92 255 / 4%), transparent 70%),
+    linear-gradient(rgb(16 24 40 / 3.5%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(16 24 40 / 3.5%) 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    32px 32px,
+    32px 32px;
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.9), rgb(0 0 0 / 0.5) 45%, rgb(0 0 0 / 0.8));
+}
+
+.admin > .admin__sidebar,
+.admin > .admin__main {
+  position: relative;
+  z-index: 1;
 }
 
 .admin__sidebar {
@@ -349,9 +377,22 @@ async function handleLogout(): Promise<void> {
   border-radius: 8px;
   font-size: 13.5px;
   color: rgba(255, 255, 255, 0.78);
+  position: relative;
   transition:
     background-color 0.15s ease,
     color 0.15s ease;
+}
+
+/* 激活项：左侧品牌渐变指示条 */
+.admin__nav-item--active::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, #4d7cff, var(--adm-accent-2, #7c5cff));
 }
 
 a.admin__nav-item:hover {
@@ -462,9 +503,23 @@ a.admin__nav-item:hover {
 
 .admin__heading {
   font-size: 15.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* 标题前业务色点（呼应品牌渐变） */
+.admin__heading::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4d7cff, var(--adm-accent-2, #7c5cff));
+  box-shadow: 0 0 0 3px rgb(36 86 230 / 12%);
 }
 
 .admin__topbar-meta {

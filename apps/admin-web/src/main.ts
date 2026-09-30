@@ -1,4 +1,5 @@
 import '@digitalscopelab/ui'
+import './styles/admin-theme.css'
 
 import { createPinia } from 'pinia'
 import { createApp } from 'vue'

@@ -45,19 +45,19 @@ onMounted(() => void load())
 
     <div v-else class="overview">
       <div class="overview__grid">
-        <div class="overview__stat">
+        <div class="overview__stat adm-rise-in" :style="{ '--i': 0 }">
           <span class="overview__stat-label">用户</span>
           <span class="overview__stat-value">{{ overview?.users.total }}</span>
           <span class="overview__stat-sub">
             今日 +{{ overview?.users.createdToday }} · 封禁 {{ overview?.users.banned }}
           </span>
         </div>
-        <div class="overview__stat">
+        <div class="overview__stat adm-rise-in" :style="{ '--i': 1 }">
           <span class="overview__stat-label">项目</span>
           <span class="overview__stat-value">{{ overview?.projects.total }}</span>
           <span class="overview__stat-sub">今日 +{{ overview?.projects.createdToday }}</span>
         </div>
-        <div class="overview__stat">
+        <div class="overview__stat adm-rise-in" :style="{ '--i': 2 }">
           <span class="overview__stat-label">图表</span>
           <span class="overview__stat-value">{{ overview?.diagrams.total }}</span>
           <span class="overview__stat-sub">今日 +{{ overview?.diagrams.createdToday }}</span>
@@ -70,7 +70,7 @@ onMounted(() => void load())
             </span>
           </span>
         </div>
-        <div class="overview__stat">
+        <div class="overview__stat adm-rise-in" :style="{ '--i': 3 }">
           <span class="overview__stat-label">活跃会话</span>
           <span class="overview__stat-value">{{ overview?.sessions.active }}</span>
           <span class="overview__stat-sub">当前有效登录</span>
@@ -104,24 +104,58 @@ onMounted(() => void load())
 }
 
 .overview__stat {
+  position: relative;
+  overflow: hidden;
   background-color: var(--ds-color-surface);
   border: 1px solid var(--ds-color-line);
   border-radius: var(--ds-radius-lg);
+  box-shadow: var(--adm-shadow-card, var(--ds-shadow-sm));
   padding: 16px 18px;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  transition:
+    border-color 0.16s var(--adm-ease-out, ease),
+    box-shadow 0.16s var(--adm-ease-out, ease),
+    transform 0.16s var(--adm-ease-spring, ease);
+}
+
+.overview__stat:hover {
+  border-color: rgb(36 86 230 / 35%);
+  box-shadow: var(--adm-shadow-card-hover, var(--ds-shadow-md));
+  transform: translateY(-2px);
+}
+
+/* 卡片左上品牌色角光（呼应生态渐变） */
+.overview__stat::after {
+  content: '';
+  position: absolute;
+  top: -34px;
+  left: -34px;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(36 86 230 / 8%), transparent 70%);
+  pointer-events: none;
 }
 
 .overview__stat-label {
-  font-size: 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--ds-color-text-muted);
 }
 
 .overview__stat-value {
-  font-size: 26px;
-  font-weight: 700;
+  font-size: 28px;
+  font-weight: 750;
   letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(120deg, var(--ds-color-text) 30%, #2456e6 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .overview__stat-sub {

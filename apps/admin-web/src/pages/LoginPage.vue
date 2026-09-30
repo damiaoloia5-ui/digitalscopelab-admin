@@ -42,10 +42,13 @@ async function handleLogin(): Promise<void> {
 
 <template>
   <div class="login">
-    <div class="login__card">
+    <!-- 视觉层：蓝图网格 + 双品牌光晕 -->
+    <div class="login__stage" aria-hidden="true" />
+
+    <div class="login__card adm-rise-in">
       <div class="login__brand">
         <DsLogo :show-text="false" :size="26" />
-        <span class="login__title">DigitalScope Admin</span>
+        <span class="login__title">DigitalScope <em>Admin</em></span>
       </div>
       <h1 class="login__heading">管理后台登录</h1>
       <p class="login__desc">DigitalScopeLab 统一管理后台 · 使用管理员手机号和密码登录</p>
@@ -79,11 +82,14 @@ async function handleLogin(): Promise<void> {
         <p v-if="error !== null" class="login__error" role="alert">{{ error }}</p>
         <DsButton
           type="submit"
+          class="login__submit"
           :disabled="phone.length === 0 || password.length === 0 || submitting"
         >
-          {{ submitting ? '登录中…' : '登录' }}
+          {{ submitting ? '登录中…' : '登 录' }}
         </DsButton>
       </form>
+
+      <p class="login__foot">仅限授权管理员 · 会话与操作受审计记录约束</p>
     </div>
   </div>
 </template>
@@ -94,20 +100,50 @@ async function handleLogin(): Promise<void> {
   display: flex;
   align-items: center;
   justify-content: center;
-  background:
-    radial-gradient(circle at 70% 20%, rgba(36, 86, 230, 0.08), transparent 50%),
-    var(--ds-color-canvas);
+  position: relative;
+  background-color: #0d1017;
   padding: 20px;
 }
 
+.login__stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(560px 300px at 72% 12%, rgb(53 99 233 / 22%), transparent 68%),
+    radial-gradient(480px 280px at 18% 88%, rgb(124 92 255 / 14%), transparent 68%),
+    linear-gradient(rgb(255 255 255 / 3.5%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 3.5%) 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    34px 34px,
+    34px 34px;
+  mask-image: radial-gradient(ellipse 90% 85% at 50% 45%, #000 35%, transparent 90%);
+}
+
 .login__card {
-  width: 380px;
+  position: relative;
+  width: 392px;
   max-width: 100%;
-  background-color: var(--ds-color-surface);
-  border: 1px solid var(--ds-color-line);
-  border-radius: var(--ds-radius-lg);
-  box-shadow: var(--ds-shadow-md);
-  padding: 28px;
+  background-color: rgb(255 255 255 / 96%);
+  border: 1px solid rgb(16 24 40 / 8%);
+  border-radius: 18px;
+  box-shadow:
+    0 1px 2px rgb(16 24 40 / 6%),
+    0 24px 64px -24px rgb(0 0 0 / 45%);
+  padding: 30px 28px 22px;
+}
+
+.login__card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 24px;
+  right: 24px;
+  height: 2px;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(90deg, transparent, #4d7cff 30%, #7c5cff 70%, transparent);
 }
 
 .login__brand {
@@ -118,16 +154,27 @@ async function handleLogin(): Promise<void> {
 }
 
 .login__title {
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 14.5px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+.login__title em {
+  font-style: normal;
+  background: linear-gradient(100deg, #2456e6, #7c5cff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .login__heading {
-  font-size: 19px;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  margin: 0 0 6px;
 }
 
 .login__desc {
-  margin: 6px 0 20px;
+  margin: 0 0 20px;
   font-size: 12.5px;
   color: var(--ds-color-text-muted);
 }
@@ -163,5 +210,23 @@ async function handleLogin(): Promise<void> {
 .login__error {
   font-size: 12.5px;
   color: #b42318;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #fecdca;
+  border-radius: 8px;
+  background: #fef3f2;
+}
+
+.login__submit {
+  margin-top: 4px;
+}
+
+.login__foot {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px dashed rgb(16 24 40 / 10%);
+  font-size: 11px;
+  color: var(--ds-color-text-muted);
+  text-align: center;
 }
 </style>
