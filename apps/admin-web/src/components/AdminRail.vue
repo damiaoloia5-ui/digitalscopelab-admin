@@ -16,7 +16,6 @@ import { businesses, type BusinessId } from '@/registry/navigation'
 
 const route = useRoute()
 const system = ref<AdminSystemData | null>(null)
-const now = new Date()
 const time = ref(formatClock())
 
 let timer: number | undefined
