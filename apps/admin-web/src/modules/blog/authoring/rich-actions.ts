@@ -165,3 +165,41 @@ export const DS_BG_PALETTE = [
   '#e5dbff',
   '#ffe3e3',
 ] as const
+
+/** 字体族选项（value 为完整 CSS font-family 栈，直接写入 textStyle mark） */
+export interface RichFontFamilyOption {
+  label: string
+  value: string
+  sample: string
+}
+
+export const RICH_FONT_FAMILIES: RichFontFamilyOption[] = [
+  {
+    label: '宋体',
+    value: "SimSun, 'Songti SC', 'Noto Serif SC', serif",
+    sample: '永远 Aa 012',
+  },
+  {
+    label: '黑体',
+    value: "SimHei, 'PingFang SC', 'Microsoft YaHei', sans-serif",
+    sample: '永远 Aa 012',
+  },
+  {
+    label: '楷体',
+    value: "KaiTi, 'Kaiti SC', STKaiti, serif",
+    sample: '永远 Aa 012',
+  },
+  {
+    label: '仿宋',
+    value: "FangSong, 'Fangsong SC', STFangsong, serif",
+    sample: '永远 Aa 012',
+  },
+  {
+    label: '等宽',
+    value: "'Cascadia Code', Consolas, 'JetBrains Mono', monospace",
+    sample: '永远 Aa 012',
+  },
+]
+
+/** 字号档位（px；emit 时拼成 `${size}px` CSS 值） */
+export const RICH_FONT_SIZES = [12, 14, 16, 18, 20, 24, 28, 32, 48] as const

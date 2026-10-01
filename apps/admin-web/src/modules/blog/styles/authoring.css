@@ -2101,6 +2101,102 @@ button.au-chip--missing:disabled {
   box-shadow: var(--au-shadow);
 }
 
+/* 字体族 / 字号选择弹层（Word 级排版，本轮 #4） */
+.pe-richtoolbar__panel {
+  position: absolute;
+  top: calc(100% - 2px);
+  left: 8px;
+  z-index: 25;
+  padding: 6px;
+  border: 1px solid var(--au-line-strong);
+  border-radius: 10px;
+  background-color: var(--au-surface);
+  box-shadow: var(--au-shadow);
+}
+
+.pe-richtoolbar__panel--family {
+  width: 252px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pe-richtoolbar__panel--size {
+  width: 208px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.pe-richtoolbar__panel--size .rt-font-clear {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+}
+
+.rt-font-option {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  background-color: transparent;
+  font-size: 14px;
+  color: var(--au-text);
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.rt-font-option:hover,
+.rt-font-option:focus-visible {
+  background-color: var(--au-accent-soft);
+}
+
+.rt-font-option__name {
+  flex: none;
+  font-size: 12px;
+  color: var(--au-text-muted);
+}
+
+.rt-font-option__sample {
+  flex: 1;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rt-size-option {
+  padding: 5px 0;
+  border: 1px solid var(--au-line);
+  border-radius: 8px;
+  background-color: var(--au-canvas);
+  font-family: var(--ds-font-mono);
+  font-size: 12px;
+  color: var(--au-text);
+  cursor: pointer;
+  transition:
+    border-color 0.12s ease,
+    color 0.12s ease;
+}
+
+.rt-size-option:hover,
+.rt-size-option:focus-visible {
+  border-color: var(--au-accent);
+  color: var(--au-accent);
+}
+
+.pe-richtoolbar__picker-btn .pe-richtoolbar__caret {
+  margin-left: 3px;
+  font-size: 9px;
+  transition: transform 0.15s ease;
+}
+
+.pe-richtoolbar__picker-btn[aria-expanded='true'] .pe-richtoolbar__caret {
+  transform: rotate(180deg);
+}
+
 /* ---------------- 草稿恢复横幅 / Revision 恢复提示 ---------------- */
 
 .pe-banner--draft {
