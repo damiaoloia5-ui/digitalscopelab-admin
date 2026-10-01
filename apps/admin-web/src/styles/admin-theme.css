@@ -351,3 +351,31 @@
   border-color: rgb(20 30 60 / 12%);
   color: #1a2035;
 }
+
+/* ---------------- Blog 总览视觉降噪（本轮 #5） ----------------
+ * section-label 加品牌色 + 图标感装饰；区块间距放宽 */
+.admin .au-section-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ds-color-primary-strong, #3b6fe0);
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin .au-section-label::before {
+  content: '';
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--ds-color-primary, #3b82f6), #8b5cf6);
+  flex-shrink: 0;
+}
+
+.admin .au-section {
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--ds-color-line);
+  background-color: var(--ds-color-surface);
+}
