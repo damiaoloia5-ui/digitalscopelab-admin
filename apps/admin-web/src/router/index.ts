@@ -141,6 +141,12 @@ const router = createRouter({
       meta: { title: '用户 · DigitalScope Admin' },
     },
     {
+      path: '/users/:id',
+      name: 'user-detail',
+      component: () => import('@/pages/UserDetailPage.vue'),
+      meta: { title: '用户画像 · DigitalScope Admin' },
+    },
+    {
       path: '/audit',
       name: 'audit',
       component: () => import('@/pages/LogsPage.vue'),

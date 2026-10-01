@@ -144,7 +144,9 @@ onMounted(() => void load())
         <tbody>
           <tr v-for="user in users" :key="user.id">
             <td>
-              <div class="users__name">{{ user.displayName ?? '（未命名）' }}</div>
+              <RouterLink :to="`/users/${user.id}`" class="users__name-link">{{
+                user.displayName ?? '（未命名）'
+              }}</RouterLink>
               <div class="users__id">{{ user.id }}</div>
             </td>
             <td>

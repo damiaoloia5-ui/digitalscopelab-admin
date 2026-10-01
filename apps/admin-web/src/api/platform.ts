@@ -38,6 +38,25 @@ export function setUserStatus(userId: string, status: 'ACTIVE' | 'BANNED'): Prom
   return api.patch<AdminUserItem>(`/api/v1/admin/users/${userId}/status`, { status })
 }
 
+/* ---------------- 用户完整画像（ADMIN-V2 #4） ---------------- */
+
+export interface AdminUserTimelineEntry {
+  at: string
+  type: 'registered' | 'login' | 'logout' | 'admin_action' | 'project_created' | 'session_started'
+  detail: string
+  metadata?: Record<string, unknown>
+}
+
+export interface AdminUserDetailData extends AdminUserItem {
+  activeSessions: Array<{ id: string; lastSeenAt: string; expiresAt: string; createdAt: string }>
+  timeline: AdminUserTimelineEntry[]
+  timelineTotal: number
+}
+
+export function getUserDetail(userId: string): Promise<AdminUserDetailData> {
+  return api.get<AdminUserDetailData>(`/api/v1/admin/users/${userId}/detail`)
+}
+
 export function listAuditLogs(): Promise<{ items: AdminActionLogItem[] }> {
   return api.get<{ items: AdminActionLogItem[] }>('/api/v1/admin/logs')
 }
