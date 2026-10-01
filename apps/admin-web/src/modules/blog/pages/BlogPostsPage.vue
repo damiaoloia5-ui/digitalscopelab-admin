@@ -229,7 +229,13 @@ watch(posts, (items) => {
                 {{ post.tags.join(' · ') }}
               </span>
             </td>
-            <td>{{ formatDate(post.publishedAt) }}</td>
+            <td>
+              {{
+                post.status === 'SCHEDULED' && post.scheduledAt
+                  ? `⏰ ${formatDate(post.scheduledAt)}`
+                  : formatDate(post.publishedAt)
+              }}
+            </td>
             <td class="bposts__actions">
               <button type="button" class="bposts__action" @click="togglePublish(post)">
                 {{ post.status === 'PUBLISHED' ? '下线' : '发布' }}

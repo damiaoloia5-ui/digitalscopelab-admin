@@ -14,7 +14,12 @@ import { ApiClientError } from '@digitalscopelab/api-client'
 import type { BlogPostDetail, BlogPostStatus } from '@digitalscopelab/types'
 import { DsDialog } from '@digitalscopelab/ui'
 
-import { listBlogSeries, listBlogTaxonomy, runBlogPublishPreflight } from '@/api/blog'
+import {
+  listBlogSeries,
+  listBlogTaxonomy,
+  runBlogPublishPreflight,
+  scheduleBlogPost,
+} from '@/api/blog'
 import type { BlogMediaItem } from '@/api/blog'
 import { registerCommands } from '@/composables/command-palette'
 
@@ -490,6 +495,88 @@ async function openPublish(): Promise<void> {
   publishOpen.value = true
 }
 
+/* ---------------- 定时发布（ADMIN-V2 #3 P0） ---------------- */
+
+const scheduleOpen = ref(false)
+const scheduleDateTime = ref('')
+const scheduleSubmitting = ref(false)
+const scheduleError = ref<string | null>(null)
+
+function openSchedule(): void {
+  scheduleError.value = null
+  // 预填：当前定时时间 or 明天 9:00
+  if (post.value?.scheduledAt !== null && post.value?.scheduledAt !== undefined) {
+    scheduleDateTime.value = toLocalInput(post.value.scheduledAt)
+  } else {
+    const tomorrow = new Date(Date.now() + 24 * 60 * 60_000)
+    tomorrow.setHours(9, 0, 0, 0)
+    scheduleDateTime.value = toLocalInput(tomorrow.toISOString())
+  }
+  scheduleOpen.value = true
+}
+
+function toLocalInput(iso: string): string {
+  const d = new Date(iso)
+  const pad = (n: number): string => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+async function confirmSchedule(): Promise<void> {
+  if (scheduleDateTime.value.length === 0) {
+    scheduleError.value = '请选择定时发布时间'
+    return
+  }
+  const scheduledAt = new Date(scheduleDateTime.value)
+  if (Number.isNaN(scheduledAt.getTime()) || scheduledAt.getTime() <= Date.now()) {
+    scheduleError.value = '时间必须在未来'
+    return
+  }
+  scheduleSubmitting.value = true
+  scheduleError.value = null
+  try {
+    if (isDirty.value) {
+      const saved = await editor.save()
+      if (!saved) {
+        scheduleError.value = '保存失败，无法定时'
+        return
+      }
+    }
+    const postId = post.value?.id
+    if (postId === undefined) {
+      scheduleError.value = '文章尚未创建'
+      return
+    }
+    const detail = await scheduleBlogPost(postId, scheduledAt.toISOString())
+    editor.applyExternal(detail)
+    scheduleOpen.value = false
+  } catch (thrown) {
+    scheduleError.value = thrown instanceof ApiClientError ? thrown.message : '定时发布失败'
+  } finally {
+    scheduleSubmitting.value = false
+  }
+}
+
+/* ---------------- 自动保存状态指示（ADMIN-V2 #3 P0） ---------------- */
+
+const AUTOSAVE_LABEL: Record<string, string> = {
+  idle: '自动保存待命',
+  dirty: '修改中…',
+  saving: '自动保存中…',
+  saved: '已自动保存',
+  retrying: '保存重试中…',
+  error: '保存失败',
+  offline: '离线',
+  unsynced: '待同步',
+}
+
+const autosaveLabel = computed(() => {
+  const base = AUTOSAVE_LABEL[editor.status.value] ?? editor.status.value
+  if (editor.status.value === 'saved' && editor.savedAt.value !== null) {
+    return `${base} ${formatClock(editor.savedAt.value)}`
+  }
+  return base
+})
+
 /* ---------------- 冲突处置 ---------------- */
 
 async function keepLocal(): Promise<void> {
@@ -723,6 +810,21 @@ registerCommands('blog-editor', [
         历史
       </button>
 
+      <!-- 自动保存状态指示（ADMIN-V2 #3 P0：对标参考博客） -->
+      <span class="pe-autosave" :data-state="editor.status" aria-live="polite">
+        <span class="pe-autosave__dot" aria-hidden="true" />
+        {{ autosaveLabel }}
+      </span>
+
+      <button
+        type="button"
+        class="au-mini-btn"
+        :disabled="post !== null && post.status === 'PUBLISHED'"
+        @click="openSchedule"
+      >
+        {{ post !== null && post.status === 'SCHEDULED' ? '已定时' : '定时' }}
+      </button>
+
       <button
         type="button"
         class="au-mini-btn au-mini-btn--primary"
@@ -919,6 +1021,39 @@ registerCommands('blog-editor', [
       @close="publishOpen = false"
       @published="() => void editor.load()"
     />
+
+    <!-- 定时发布对话框（ADMIN-V2 #3 P0） -->
+    <DsDialog :open="scheduleOpen" title="定时发布" :width="420" @close="scheduleOpen = false">
+      <div class="pe-schedule">
+        <p class="pe-schedule__hint">
+          到达指定时间后文章将自动发布（状态：定时 → 已发布）。 当前时间：<code>{{
+            new Date().toLocaleString('zh-CN')
+          }}</code>
+        </p>
+        <label class="pe-schedule__label" for="pe-schedule-dt">发布时间</label>
+        <input
+          id="pe-schedule-dt"
+          v-model="scheduleDateTime"
+          class="pe-schedule__input"
+          type="datetime-local"
+          :min="new Date().toISOString().slice(0, 16)"
+        />
+        <p v-if="scheduleError !== null" class="pe-schedule__error" role="alert">
+          {{ scheduleError }}
+        </p>
+        <div class="pe-schedule__actions">
+          <button type="button" class="au-mini-btn" @click="scheduleOpen = false">取消</button>
+          <button
+            type="button"
+            class="au-mini-btn au-mini-btn--primary"
+            :disabled="scheduleSubmitting"
+            @click="confirmSchedule"
+          >
+            {{ scheduleSubmitting ? '设置中…' : '确认定时' }}
+          </button>
+        </div>
+      </div>
+    </DsDialog>
 
     <!-- Revision 历史抽屉 -->
     <RevisionHistoryPanel

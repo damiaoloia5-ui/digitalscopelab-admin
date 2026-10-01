@@ -98,6 +98,16 @@ export function publishBlogPost(id: string): Promise<BlogPostPublishResult> {
   return api.post<BlogPostPublishResult>(`/api/v1/admin/blog/posts/${id}/publish`)
 }
 
+/** 定时发布（ADMIN-V2 #3）：设未来时间 → SCHEDULED */
+export function scheduleBlogPost(id: string, scheduledAt: string): Promise<BlogPostDetail> {
+  return api.post<BlogPostDetail>(`/api/v1/admin/blog/posts/${id}/schedule`, { scheduledAt })
+}
+
+/** 到期扫描：手动触发 SCHEDULED→PUBLISHED（也可由外部 cron 调） */
+export function publishDueScheduled(): Promise<{ published: number }> {
+  return api.post<{ published: number }>('/api/v1/admin/blog/posts/publish-due')
+}
+
 export function unpublishBlogPost(id: string): Promise<BlogPostDetail> {
   return api.post<BlogPostDetail>(`/api/v1/admin/blog/posts/${id}/unpublish`)
 }
