@@ -13,8 +13,14 @@ export interface ProductNavItem {
 export interface ProductDefinition {
   /** 产品唯一 id（与 API 命名空间 /api/v1/admin/<id>/* 对齐） */
   id: string
-  /** 展示名（侧边栏产品分组标题） */
+  /** 展示名（品牌全名） */
   name: string
+  /** 业务切换器中文名（查验 #1：菜单内容中文化） */
+  nameZh: string
+  /** lucide 图标 key（业务切换器左侧图标） */
+  icon: string
+  /** 一句话定位（切换器选中态展示） */
+  tagline: string
   /** 该产品管理路由命名空间，如 /diagram */
   routeBase: string
   /** 业务切换到该产品时的落地路由 */
@@ -32,6 +38,9 @@ export const products: ProductDefinition[] = [
   {
     id: 'diagram',
     name: 'DigitalScope Diagram',
+    nameZh: '图表制图',
+    icon: 'workflow',
+    tagline: '在线软件工程制图',
     routeBase: '/diagram',
     landing: '/diagram/projects',
     order: 10,
@@ -44,6 +53,9 @@ export const products: ProductDefinition[] = [
   {
     id: 'intelligence',
     name: 'DigitalScope Intelligence',
+    nameZh: '全球情报',
+    icon: 'radar',
+    tagline: 'AI 驱动的科技情报',
     routeBase: '/intelligence',
     landing: '/intelligence',
     order: 15,
@@ -53,6 +65,9 @@ export const products: ProductDefinition[] = [
   {
     id: 'blog',
     name: 'DigitalScope Blog',
+    nameZh: '技术博客',
+    icon: 'pen-line',
+    tagline: '独立技术出版',
     routeBase: '/blog',
     landing: '/blog',
     order: 20,
@@ -69,6 +84,9 @@ export const products: ProductDefinition[] = [
   {
     id: 'main',
     name: 'DigitalScopeLab Main',
+    nameZh: '品牌总站',
+    icon: 'globe',
+    tagline: '生态入口与导航',
     routeBase: '/main',
     landing: '/main',
     order: 30,
@@ -82,6 +100,9 @@ export const products: ProductDefinition[] = [
   {
     id: 'tools',
     name: 'DigitalScope Tools',
+    nameZh: '开发者工具',
+    icon: 'wrench',
+    tagline: '八个浏览器本地工具',
     routeBase: '/tools',
     landing: '/tools',
     order: 40,

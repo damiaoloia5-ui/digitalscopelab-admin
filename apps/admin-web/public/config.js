@@ -6,6 +6,6 @@
  */
 window.__DIGITALSCOPE_CONFIG__ = {
   environment: 'production',
-  apiBaseUrl: 'https://api.digitalscopelab.com',
+  apiBaseUrl: 'http://localhost:3010',
   siteUrl: 'https://admin.digitalscopelab.com',
 }

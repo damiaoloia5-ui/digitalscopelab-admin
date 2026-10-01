@@ -11,7 +11,8 @@ import AdminRail from '@/components/AdminRail.vue'
 import { provideCommandPalette } from '@/composables/command-palette'
 import { useBusiness } from '@/composables/use-business'
 import { useAdminUserStore } from '@/stores/admin-user'
-import { buildNavGroups, businesses } from '@/registry/navigation'
+import { buildNavGroups } from '@/registry/navigation'
+import { products } from '@/registry/products'
 
 const viteMode = import.meta.env.MODE
 
@@ -25,7 +26,21 @@ const adminStore = useAdminUserStore()
  */
 const { currentBusiness, selectBusiness } = useBusiness()
 const navGroups = computed(() => buildNavGroups(currentBusiness.value))
-const businessOptions = businesses
+/** 产品业务（不含 platform，platform 在下拉中直接写死为「平台管理」） */
+const productBusinesses = computed(() =>
+  [...products]
+    .sort((a, b) => a.order - b.order)
+    .map((product) => ({
+      id: product.id,
+      nameZh: product.nameZh,
+    })),
+)
+/** 当前业务的一句话定位（查验 #1：选中态展示） */
+const currentBusinessTagline = computed(() => {
+  if (currentBusiness.value === 'platform') return '用户 · 审计 · 监控 · 设置'
+  const product = products.find((item) => item.id === currentBusiness.value)
+  return product?.tagline ?? ''
+})
 
 /** Command Palette 宿主（Blog Authoring v1 Phase J）：见原注释 */
 const palette = provideCommandPalette()
@@ -89,18 +104,23 @@ async function handleLogout(): Promise<void> {
       </div>
 
       <label class="admin__business-label" for="admin-business">当前业务</label>
-      <select
-        id="admin-business"
-        class="admin__business"
-        :value="currentBusiness"
-        @change="
-          selectBusiness(($event.target as HTMLSelectElement).value as typeof currentBusiness)
-        "
-      >
-        <option v-for="business in businessOptions" :key="business.id" :value="business.id">
-          {{ business.name }}
-        </option>
-      </select>
+      <!-- 查验 #1：业务切换精细化——中文+图标+一句话定位 -->
+      <div class="admin__business-wrap">
+        <select
+          id="admin-business"
+          class="admin__business"
+          :value="currentBusiness"
+          @change="
+            selectBusiness(($event.target as HTMLSelectElement).value as typeof currentBusiness)
+          "
+        >
+          <option value="platform">平台管理</option>
+          <option v-for="business in productBusinesses" :key="business.id" :value="business.id">
+            {{ business.nameZh }}
+          </option>
+        </select>
+        <span class="admin__business-hint">{{ currentBusinessTagline }}</span>
+      </div>
 
       <nav class="admin__nav" aria-label="管理导航">
         <span v-if="publicConfig.environment === 'staging'" class="env-flag" title="Staging 环境"
@@ -165,8 +185,9 @@ async function handleLogout(): Promise<void> {
             selectBusiness(($event.target as HTMLSelectElement).value as typeof currentBusiness)
           "
         >
-          <option v-for="business in businessOptions" :key="business.id" :value="business.id">
-            {{ business.name }}
+          <option value="platform">平台管理</option>
+          <option v-for="business in productBusinesses" :key="business.id" :value="business.id">
+            {{ business.nameZh }}
           </option>
         </select>
         <h1 class="admin__heading">
@@ -221,8 +242,9 @@ async function handleLogout(): Promise<void> {
           selectBusiness(($event.target as HTMLSelectElement).value as typeof currentBusiness)
         "
       >
-        <option v-for="business in businessOptions" :key="business.id" :value="business.id">
-          {{ business.name }}
+        <option value="platform">平台管理</option>
+        <option v-for="business in productBusinesses" :key="business.id" :value="business.id">
+          {{ business.nameZh }}
         </option>
       </select>
 
