@@ -114,22 +114,19 @@
   background: transparent;
 }
 
-/* ---------------- 路由切换过渡（App.vue Transition name=page） ---------------- */
+/* ---------------- 路由切换过渡（App.vue Transition name=page） ----------------
+   白屏修复（查验 #5 二轮）：仅进场相位——旧页瞬时卸载（无 leave 过渡即无
+   out-in 等待链），新页 180ms 上浮淡入 */
 
-.page-enter-active,
-.page-leave-active {
+.page-enter-active {
   transition:
-    opacity 0.16s var(--adm-ease-out),
-    transform 0.16s var(--adm-ease-out);
+    opacity 0.18s var(--adm-ease-out),
+    transform 0.18s var(--adm-ease-out);
 }
 
 .page-enter-from {
   opacity: 0;
   transform: translate3d(0, 6px, 0);
-}
-
-.page-leave-to {
-  opacity: 0;
 }
 
 /* ---------------- 降级 ---------------- */
