@@ -37,6 +37,11 @@ export type RichActionId =
   /** 调色板选中颜色（payload.value = #hex）；由 RichToolbar 弹层发出 */
   | 'set-color'
   | 'set-bg'
+  | 'set-font-family'
+  | 'set-font-size'
+  /** 工具栏选择器按钮（触发下拉弹层，不直接执行命令） */
+  | 'font-family'
+  | 'font-size'
 
 /** 携带参数的动作（调色板选中具体颜色 token） */
 export interface RichActionPayload {
@@ -45,6 +50,7 @@ export interface RichActionPayload {
 }
 
 export const RICH_TOOLBAR_LAYOUT: RichActionId[][] = [
+  ['font-family', 'font-size'],
   ['bold', 'italic', 'underline', 'strike', 'inline-code', 'sub', 'sup'],
   ['h1', 'h2', 'h3', 'quote'],
   ['ul', 'ol', 'task', 'code-block'],
@@ -93,9 +99,17 @@ export const RICH_TOOLBAR_TITLE: Record<RichActionId, string> = {
   'table-delete': '删除表格',
   'set-color': '文字颜色',
   'set-bg': '背景色',
+  'set-font-family': '设置字体族',
+  'set-font-size': '设置字号',
+  'font-family': '选择字体',
+  'font-size': '选择字号',
 }
 
 export const RICH_TOOLBAR_LABEL: Record<RichActionId, string> = {
+  'set-font-family': '',
+  'set-font-size': '',
+  'font-family': '𝐀𝐚',
+  'font-size': '12∨↑',
   bold: 'B',
   italic: 'I',
   underline: 'U',

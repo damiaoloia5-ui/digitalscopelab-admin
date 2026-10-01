@@ -13,6 +13,7 @@ import type { Extensions } from '@tiptap/core'
 import { Extension } from '@tiptap/core'
 
 import Highlight from '@tiptap/extension-highlight'
+import { TextStyleKit } from '@tiptap/extension-text-style'
 import Image from '@tiptap/extension-image'
 import Subscript from '@tiptap/extension-subscript'
 import Superscript from '@tiptap/extension-superscript'
@@ -68,6 +69,13 @@ export function buildRichExtensions(): Extensions {
       },
     }),
     Highlight,
+    TextStyleKit.configure({
+      // Word 级排版（本轮 #4）：字体族 / 字号 / 颜色 / 背景色 / 行高
+      fontSize: { types: ['textStyle'] },
+      fontFamily: { types: ['textStyle'] },
+      color: { types: ['textStyle'] },
+      backgroundColor: { types: ['textStyle'] },
+    }),
     Subscript,
     Superscript,
     TableKit.configure({

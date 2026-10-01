@@ -533,6 +533,18 @@ function runAction(id: RichActionId, payload?: RichActionPayload): boolean {
       return payload?.value !== undefined
         ? e.chain().focus().setMark('dsBg', { value: payload.value }).run()
         : e.chain().focus().unsetMark('dsBg').run()
+    case 'set-font-family':
+      return payload?.value !== undefined
+        ? e.chain().focus().setMark('textStyle', { fontFamily: payload.value }).run()
+        : e.chain().focus().unsetMark('textStyle').run()
+    case 'set-font-size':
+      return payload?.value !== undefined
+        ? e.chain().focus().setMark('textStyle', { fontSize: payload.value }).run()
+        : e.chain().focus().unsetMark('textStyle').run()
+    case 'font-family':
+    case 'font-size':
+      // 选择器按钮自身不执行命令——由 RichToolbar 弹层发 set-font-* 事件
+      return false
     case 'table-insert':
       return e.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()
     case 'table-add-row':

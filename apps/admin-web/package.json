@@ -25,6 +25,7 @@
     "@digitalscopelab/ui": "workspace:*",
     "@floating-ui/dom": "^1.8.0",
     "@tiptap/core": "3.31.3",
+    "@tiptap/extension-font-family": "3.31.3",
     "@tiptap/extension-highlight": "3.31.3",
     "@tiptap/extension-image": "3.31.3",
     "@tiptap/extension-subscript": "3.31.3",
@@ -46,6 +47,7 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@tiptap/extension-text-style": "3.31.3",
     "@types/node": "^22.15.0",
     "@vitejs/plugin-vue": "^5.2.3",
     "typescript": "^5.8.3",

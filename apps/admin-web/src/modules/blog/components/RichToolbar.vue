@@ -20,6 +20,33 @@ defineProps<{ active: RichSelectionState | null }>()
 const emit = defineEmits<{ action: [id: RichActionId, payload?: RichActionPayload] }>()
 
 const palette = ref<null | 'color' | 'bg'>(null)
+const fontMenu = ref<null | 'family' | 'size'>(null)
+
+const FONT_FAMILIES = [
+  { label: '默认', value: '' },
+  { label: '宋体', value: 'serif' },
+  { label: '黑体', value: 'sans-serif' },
+  { label: '楷体', value: 'KaiTi, STKaiti, serif' },
+  { label: '仿宋', value: 'FangSong, STFangsong, serif' },
+  { label: '等宽', value: 'ui-monospace, Consolas, monospace' },
+]
+
+const FONT_SIZES = ['12px', '14px', '16px', '18px', '20px', '24px', '28px', '32px', '48px']
+
+function toggleFontMenu(kind: 'family' | 'size'): void {
+  fontMenu.value = fontMenu.value === kind ? null : kind
+  palette.value = null
+}
+
+function pickFontFamily(value: string): void {
+  emit('action', 'set-font-family', value.length > 0 ? { value } : undefined)
+  fontMenu.value = null
+}
+
+function pickFontSize(value: string): void {
+  emit('action', 'set-font-size', { value })
+  fontMenu.value = null
+}
 const paletteEl = ref<HTMLElement | null>(null)
 
 function togglePalette(kind: 'color' | 'bg'): void {
@@ -64,9 +91,61 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
       class="pe-toolbar__group"
     >
       <template v-for="action in group" :key="action">
+        <!-- 字体族选择器 -->
+        <div v-if="action === 'font-family'" class="rt-fontmenu">
+          <button
+            type="button"
+            class="pe-toolbar__btn pe-toolbar__btn--wide"
+            :class="{ 'pe-toolbar__btn--active': fontMenu === 'family' }"
+            :title="RICH_TOOLBAR_TITLE[action]"
+            @click="toggleFontMenu('family')"
+          >
+            {{ RICH_TOOLBAR_LABEL[action] }}
+          </button>
+          <Transition name="rt-fontmenu__pop">
+            <div v-if="fontMenu === 'family'" class="rt-fontmenu__panel">
+              <button
+                v-for="font in FONT_FAMILIES"
+                :key="font.label"
+                type="button"
+                class="rt-fontmenu__option"
+                :style="font.value.length > 0 ? { fontFamily: font.value } : {}"
+                @click="pickFontFamily(font.value)"
+              >
+                {{ font.label }}
+              </button>
+            </div>
+          </Transition>
+        </div>
+        <!-- 字号选择器 -->
+        <div v-else-if="action === 'font-size'" class="rt-fontmenu">
+          <button
+            type="button"
+            class="pe-toolbar__btn pe-toolbar__btn--wide"
+            :class="{ 'pe-toolbar__btn--active': fontMenu === 'size' }"
+            :title="RICH_TOOLBAR_TITLE[action]"
+            @click="toggleFontMenu('size')"
+          >
+            {{ RICH_TOOLBAR_LABEL[action] }}
+          </button>
+          <Transition name="rt-fontmenu__pop">
+            <div v-if="fontMenu === 'size'" class="rt-fontmenu__panel rt-fontmenu__panel--size">
+              <button
+                v-for="size in FONT_SIZES"
+                :key="size"
+                type="button"
+                class="rt-fontmenu__option"
+                :style="{ fontSize: size }"
+                @click="pickFontSize(size)"
+              >
+                {{ size.replace('px', '') }}
+              </button>
+            </div>
+          </Transition>
+        </div>
         <!-- 表格编辑操作仅在光标位于表格内可用 -->
         <button
-          v-if="action !== 'table-insert' && action.startsWith('table-')"
+          v-else-if="action.startsWith('table-') && action !== 'table-insert'"
           type="button"
           class="pe-toolbar__btn"
           :class="{ 'pe-toolbar__btn--active': active?.marks[action] === true }"
@@ -124,3 +203,15 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
     </div>
   </div>
 </template>
+/* 字体族/字号选择器 */ .rt-fontmenu { position: relative; } .rt-fontmenu__panel { position:
+absolute; top: calc(100% + 4px); left: 0; z-index: 200; min-width: 140px; padding: 5px; border: 1px
+solid var(--ds-color-line); border-radius: 10px; background: var(--ds-color-surface); box-shadow: 0
+8px 24px rgb(15 23 42 / 14%); display: flex; flex-direction: column; gap: 2px; }
+.rt-fontmenu__panel--size { min-width: 72px; } .rt-fontmenu__option { display: flex; align-items:
+center; padding: 7px 10px; border: none; border-radius: 7px; background: transparent; font-size:
+13px; color: var(--ds-color-text-primary); cursor: pointer; text-align: left; transition:
+background-color 0.12s ease; } .rt-fontmenu__option:hover { background-color: color-mix(in srgb,
+var(--ds-color-primary) 8%, transparent); } .rt-fontmenu__pop-enter-active,
+.rt-fontmenu__pop-leave-active { transition: opacity 0.14s ease, transform 0.14s ease; }
+.rt-fontmenu__pop-enter-from, .rt-fontmenu__pop-leave-to { opacity: 0; transform: translateY(-4px);
+}
