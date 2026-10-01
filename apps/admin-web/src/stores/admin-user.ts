@@ -25,14 +25,13 @@ export const useAdminUserStore = defineStore('admin-user', () => {
   }
 
   /**
-   * 手机号 + 密码登录（RC05：Admin 唯一登录入口）。
-   * 服务端契约已存在：POST /api/v1/auth/password/login（argon2id +
-   * PersistentLoginGuard + 会话轮换），前端仅改调既有端点。
-   * SMS 通道保留在 API 侧 dormant，不在后台暴露入口。
+   * 账号（用户名）+ 密码登录（AUTH-V2 〇-0：后台唯一登录入口）。
+   * 服务端契约：POST /api/v1/auth/username/login（argon2id + LoginGuard +
+   * 会话轮换）。旧手机号登录端点与 SMS 通道保留在 API 侧 dormant。
    */
-  async function loginByPassword(phone: string, password: string): Promise<void> {
-    const data = await api.post<AuthSessionData>('/api/v1/auth/password/login', {
-      phone,
+  async function loginByPassword(username: string, password: string): Promise<void> {
+    const data = await api.post<AuthSessionData>('/api/v1/auth/username/login', {
+      username,
       password,
     })
     user.value = data.user

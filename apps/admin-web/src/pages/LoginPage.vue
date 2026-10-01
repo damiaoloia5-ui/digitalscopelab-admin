@@ -8,13 +8,13 @@ import { DsButton, DsInput, DsLogo } from '@digitalscopelab/ui'
 import { resolveLoginRedirect } from '@/pages/login-redirect'
 import { useAdminUserStore } from '@/stores/admin-user'
 
-/** 管理后台登录（手机号 + 密码；非 ADMIN 账户会被拒绝进入） */
+/** 管理后台登录（账号+密码，AUTH-V2 〇-0；非 ADMIN 账户会被拒绝进入） */
 
 const route = useRoute()
 const router = useRouter()
 const adminStore = useAdminUserStore()
 
-const phone = ref('')
+const username = ref('')
 const password = ref('')
 const showPassword = ref(false)
 const submitting = ref(false)
@@ -24,7 +24,7 @@ async function handleLogin(): Promise<void> {
   submitting.value = true
   error.value = null
   try {
-    await adminStore.loginByPassword(phone.value, password.value)
+    await adminStore.loginByPassword(username.value, password.value)
     if (!adminStore.isAdmin) {
       error.value = '该账户不是管理员'
       await adminStore.logout()
@@ -32,7 +32,7 @@ async function handleLogin(): Promise<void> {
     }
     void router.replace(resolveLoginRedirect(route.query.redirect))
   } catch (thrown) {
-    // 服务端统一文案：手机号或密码错误 / 失败次数过多（锁定）等，均防枚举
+    // 服务端统一文案：用户名或密码错误 / 失败次数过多（锁定）等，均防枚举
     error.value = thrown instanceof ApiClientError ? thrown.message : '登录失败'
   } finally {
     submitting.value = false
@@ -51,14 +51,14 @@ async function handleLogin(): Promise<void> {
         <span class="login__title">DigitalScope <em>Admin</em></span>
       </div>
       <h1 class="login__heading">管理后台登录</h1>
-      <p class="login__desc">DigitalScopeLab 统一管理后台 · 使用管理员手机号和密码登录</p>
+      <p class="login__desc">DigitalScopeLab 统一管理后台 · 使用管理员账号和密码登录</p>
 
       <form class="login__form" @submit.prevent="handleLogin">
         <DsInput
-          v-model="phone"
-          label="手机号"
-          type="tel"
-          :maxlength="11"
+          v-model="username"
+          label="账号"
+          type="text"
+          :maxlength="24"
           autocomplete="username"
         />
         <div class="login__password">
@@ -83,7 +83,7 @@ async function handleLogin(): Promise<void> {
         <DsButton
           type="submit"
           class="login__submit"
-          :disabled="phone.length === 0 || password.length === 0 || submitting"
+          :disabled="username.length === 0 || password.length === 0 || submitting"
         >
           {{ submitting ? '登录中…' : '登 录' }}
         </DsButton>

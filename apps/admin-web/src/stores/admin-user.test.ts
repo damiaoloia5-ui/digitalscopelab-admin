@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useAdminUserStore } from './admin-user'
 
-/** RC05：手机号+密码登录 store 契约（调用既有 POST /api/v1/auth/password/login） */
+/** AUTH-V2 〇-0：账号（用户名）+密码登录 store 契约（POST /api/v1/auth/username/login） */
 
 vi.mock('@/api', () => ({
   api: {
@@ -22,17 +22,17 @@ describe('useAdminUserStore.loginByPassword', () => {
     postMock.mockReset()
   })
 
-  it('以 {phone, password} 调用 /api/v1/auth/password/login 并写入 user', async () => {
+  it('以 {username, password} 调用 /api/v1/auth/username/login 并写入 user', async () => {
     postMock.mockResolvedValue({
       user: { id: 'u1', role: 'ADMIN' },
       identities: [],
     } as never)
     const store = useAdminUserStore()
 
-    await store.loginByPassword('13800138000', 'a'.repeat(12))
+    await store.loginByPassword('admin', 'a'.repeat(12))
 
-    expect(postMock).toHaveBeenCalledExactlyOnceWith('/api/v1/auth/password/login', {
-      phone: '13800138000',
+    expect(postMock).toHaveBeenCalledExactlyOnceWith('/api/v1/auth/username/login', {
+      username: 'admin',
       password: 'a'.repeat(12),
     })
     expect(store.user?.id).toBe('u1')
@@ -46,17 +46,17 @@ describe('useAdminUserStore.loginByPassword', () => {
     } as never)
     const store = useAdminUserStore()
 
-    await store.loginByPassword('13800138000', 'a'.repeat(12))
+    await store.loginByPassword('someone', 'a'.repeat(12))
 
     expect(store.isAdmin).toBe(false)
   })
 
-  it('错误响应原样抛出（服务端统一文案：手机号或密码错误 / 失败次数过多）', async () => {
-    postMock.mockRejectedValue(new Error('手机号或密码错误'))
+  it('错误响应原样抛出（服务端统一文案：用户名或密码不正确 / 失败次数过多）', async () => {
+    postMock.mockRejectedValue(new Error('用户名或密码不正确'))
     const store = useAdminUserStore()
 
-    await expect(store.loginByPassword('13800138000', 'wrong-password')).rejects.toThrow(
-      '手机号或密码错误',
+    await expect(store.loginByPassword('admin', 'wrong-password')).rejects.toThrow(
+      '用户名或密码不正确',
     )
     expect(store.user).toBeNull()
   })
@@ -74,7 +74,7 @@ describe('useAdminUserStore.logout（F-7：清除 stale user）', () => {
       identities: [],
     } as never)
     const store = useAdminUserStore()
-    await store.loginByPassword('13800138000', 'a'.repeat(12))
+    await store.loginByPassword('admin', 'a'.repeat(12))
     expect(store.isAdmin).toBe(true)
 
     postMock.mockClear()
