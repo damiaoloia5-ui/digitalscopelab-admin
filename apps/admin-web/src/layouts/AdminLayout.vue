@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { publicConfig } from '@/config'
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { APP_VERSION } from '@digitalscopelab/config'
@@ -13,6 +13,7 @@ import { useBusiness } from '@/composables/use-business'
 import { useAdminUserStore } from '@/stores/admin-user'
 import { buildNavGroups } from '@/registry/navigation'
 import { products } from '@/registry/products'
+import { detectPreferredTheme, toggleTheme, type AdminTheme } from '@/composables/use-theme'
 
 const viteMode = import.meta.env.MODE
 
@@ -26,20 +27,58 @@ const adminStore = useAdminUserStore()
  */
 const { currentBusiness, selectBusiness } = useBusiness()
 const navGroups = computed(() => buildNavGroups(currentBusiness.value))
-/** 产品业务（不含 platform，platform 在下拉中直接写死为「平台管理」） */
-const productBusinesses = computed(() =>
-  [...products]
+
+/** 下拉菜单选项数据（含 platform，本轮重设计：自定义弹出列表） */
+const bizMenuItems = computed(() => [
+  { id: 'platform' as const, nameZh: '平台管理', tagline: '用户 · 审计 · 监控 · 设置' },
+  ...[...products]
     .sort((a, b) => a.order - b.order)
     .map((product) => ({
       id: product.id,
       nameZh: product.nameZh,
+      tagline: product.tagline,
     })),
-)
+])
+const bizMenuOpen = ref(false)
+const bizMenuRoot = ref<HTMLElement | null>(null)
+
+function onBizMenuOutsideClick(event: MouseEvent): void {
+  if (
+    bizMenuOpen.value &&
+    bizMenuRoot.value !== null &&
+    !bizMenuRoot.value.contains(event.target as Node)
+  ) {
+    bizMenuOpen.value = false
+  }
+}
+
+function handleBizSelect(id: string): void {
+  bizMenuOpen.value = false
+  if (id !== currentBusiness.value) selectBusiness(id as Parameters<typeof selectBusiness>[0])
+}
+
+onMounted(() => {
+  currentTheme.value = detectPreferredTheme()
+  document.addEventListener('click', onBizMenuOutsideClick)
+})
+onBeforeUnmount(() => document.removeEventListener('click', onBizMenuOutsideClick))
+
+/** 深浅主题切换 */
+const currentTheme = ref<AdminTheme>('dark')
+function handleThemeToggle(): void {
+  currentTheme.value = toggleTheme()
+}
+
+/** 当前业务中文名 */
+const currentBusinessNameZh = computed(() => {
+  const item = bizMenuItems.value.find((entry) => entry.id === currentBusiness.value)
+  return item?.nameZh ?? '平台管理'
+})
+
 /** 当前业务的一句话定位（查验 #1：选中态展示） */
 const currentBusinessTagline = computed(() => {
-  if (currentBusiness.value === 'platform') return '用户 · 审计 · 监控 · 设置'
-  const product = products.find((item) => item.id === currentBusiness.value)
-  return product?.tagline ?? ''
+  const item = bizMenuItems.value.find((entry) => entry.id === currentBusiness.value)
+  return item?.tagline ?? ''
 })
 
 /** Command Palette 宿主（Blog Authoring v1 Phase J）：见原注释 */
@@ -103,23 +142,58 @@ async function handleLogout(): Promise<void> {
         <span class="admin__brand-suffix">Admin</span>
       </div>
 
-      <label class="admin__business-label" for="admin-business">当前业务</label>
-      <!-- 查验 #1：业务切换精细化——中文+图标+一句话定位 -->
-      <div class="admin__business-wrap">
-        <select
-          id="admin-business"
-          class="admin__business"
-          :value="currentBusiness"
-          @change="
-            selectBusiness(($event.target as HTMLSelectElement).value as typeof currentBusiness)
-          "
+      <!-- 业务切换（查验 #1+本轮：自定义下拉替代原生 select，精致高级） -->
+      <div ref="bizMenuRoot" class="bizmenu">
+        <button
+          type="button"
+          class="bizmenu__trigger"
+          :aria-expanded="bizMenuOpen"
+          aria-haspopup="listbox"
+          @click="bizMenuOpen = !bizMenuOpen"
         >
-          <option value="platform">平台管理</option>
-          <option v-for="business in productBusinesses" :key="business.id" :value="business.id">
-            {{ business.nameZh }}
-          </option>
-        </select>
-        <span class="admin__business-hint">{{ currentBusinessTagline }}</span>
+          <span class="bizmenu__label">{{ currentBusinessNameZh }}</span>
+          <svg
+            class="bizmenu__chevron"
+            :class="{ 'bizmenu__chevron--open': bizMenuOpen }"
+            width="14"
+            height="14"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M4 6l4 4 4-4"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+        <Transition name="bizmenu__pop">
+          <div v-if="bizMenuOpen" class="bizmenu__panel" role="listbox" :aria-label="'切换业务'">
+            <p class="bizmenu__panel-title">切换业务</p>
+            <button
+              v-for="item in bizMenuItems"
+              :key="item.id"
+              type="button"
+              class="bizmenu__option"
+              role="option"
+              :aria-selected="item.id === currentBusiness"
+              :class="{ 'bizmenu__option--active': item.id === currentBusiness }"
+              @click="handleBizSelect(item.id)"
+            >
+              <span class="bizmenu__option-check" aria-hidden="true">{{
+                item.id === currentBusiness ? '✓' : ''
+              }}</span>
+              <span class="bizmenu__option-body">
+                <span class="bizmenu__option-name">{{ item.nameZh }}</span>
+                <span class="bizmenu__option-tagline">{{ item.tagline }}</span>
+              </span>
+            </button>
+          </div>
+        </Transition>
+        <p class="bizmenu__hint">{{ currentBusinessTagline }}</p>
       </div>
 
       <nav class="admin__nav" aria-label="管理导航">
@@ -153,6 +227,14 @@ async function handleLogout(): Promise<void> {
       </nav>
 
       <div class="admin__sidebar-foot">
+        <button
+          type="button"
+          class="admin__theme-toggle"
+          :aria-label="currentTheme === 'dark' ? '切换到浅色主题' : '切换到深色主题'"
+          @click="handleThemeToggle"
+        >
+          {{ currentTheme === 'dark' ? '☀️ 浅色' : '🌙 深色' }}
+        </button>
         <button type="button" class="admin__logout" @click="handleLogout">退出登录</button>
         <code>v{{ APP_VERSION }}</code>
       </div>
@@ -186,7 +268,7 @@ async function handleLogout(): Promise<void> {
           "
         >
           <option value="platform">平台管理</option>
-          <option v-for="business in productBusinesses" :key="business.id" :value="business.id">
+          <option v-for="business in bizMenuItems.slice(1)" :key="business.id" :value="business.id">
             {{ business.nameZh }}
           </option>
         </select>
@@ -243,7 +325,7 @@ async function handleLogout(): Promise<void> {
         "
       >
         <option value="platform">平台管理</option>
-        <option v-for="business in productBusinesses" :key="business.id" :value="business.id">
+        <option v-for="business in bizMenuItems.slice(1)" :key="business.id" :value="business.id">
           {{ business.nameZh }}
         </option>
       </select>
@@ -341,9 +423,10 @@ async function handleLogout(): Promise<void> {
 
 .admin__sidebar {
   flex: none;
-  width: 232px;
+  width: 264px;
   display: flex;
   flex-direction: column;
+  padding-inline: 8px;
   background-color: var(--ds-color-ink-950);
   color: rgba(255, 255, 255, 0.85);
   padding: 18px 14px;
@@ -407,10 +490,10 @@ async function handleLogout(): Promise<void> {
 
 .admin__nav {
   flex: 1;
-  padding-top: 14px;
+  padding-top: 18px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 22px;
   overflow-y: auto;
 }
 
@@ -426,8 +509,8 @@ async function handleLogout(): Promise<void> {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px;
+  gap: 10px;
+  padding: 10px 14px;
   border-radius: 8px;
   font-size: 13.5px;
   color: rgba(255, 255, 255, 0.78);

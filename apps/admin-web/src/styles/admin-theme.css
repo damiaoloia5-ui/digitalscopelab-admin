@@ -201,3 +201,153 @@
 .admin .admin-content > * + * {
   margin-top: 4px;
 }
+
+/* ---------------- 深浅主题系统（本轮重设计） ----------------
+ * data-admin-theme="dark"（默认）= 深靛蓝底；"light" = 暖灰白底。
+ * 页面已有 CSS 变量覆盖在 .admin 命名空间下——这里为关键交互 token
+ * 提供双主题值（品牌色/文字色/边框色/画布色）。
+ */
+
+/* 深色主题（默认值即深色——页面已用深色 var） */
+:root[data-admin-theme='dark'] .admin {
+  --adm-bg-canvas: #0e1220;
+  --adm-bg-surface: #141a2e;
+  --adm-bg-raised: #1a2138;
+  --adm-text-primary: #e8ecf4;
+  --adm-text-secondary: #a3adc2;
+  --adm-text-muted: #6b7590;
+  --adm-border: rgb(255 255 255 / 10%);
+  --adm-brand: #5b8cff;
+  --adm-brand-strong: #7aa8ff;
+  --adm-accent-success: #34d399;
+  --adm-accent-warn: #fbbf24;
+  --adm-accent-danger: #fb7185;
+}
+
+/* 浅色主题 */
+:root[data-admin-theme='light'] .admin {
+  --adm-bg-canvas: #f5f6fa;
+  --adm-bg-surface: #ffffff;
+  --adm-bg-raised: #eef0f6;
+  --adm-text-primary: #1a2035;
+  --adm-text-secondary: #4e5a75;
+  --adm-text-muted: #8a93a8;
+  --adm-border: rgb(20 30 60 / 10%);
+  --adm-brand: #3b6fe0;
+  --adm-brand-strong: #2a5bd0;
+  --adm-accent-success: #059669;
+  --adm-accent-warn: #d97706;
+  --adm-accent-danger: #dc2626;
+}
+
+/* 浅色模式下侧栏配色覆盖（侧栏是深色设计——浅色模式改为浅底深字 */
+:root[data-admin-theme='light'] .admin__sidebar {
+  background: linear-gradient(180deg, #f0f2f8, #e8eaf2);
+  border-right: 1px solid rgb(20 30 60 / 8%);
+}
+
+:root[data-admin-theme='light'] .admin__brand-name {
+  color: #1a2035;
+}
+
+:root[data-admin-theme='light'] .admin__brand-suffix {
+  color: var(--ds-color-primary);
+}
+
+:root[data-admin-theme='light'] .admin__business-label {
+  color: #4e5a75;
+}
+
+:root[data-admin-theme='light'] .bizmenu__trigger {
+  border-color: rgb(20 30 60 / 12%);
+  background: linear-gradient(135deg, rgb(255 255 255 / 80%), rgb(255 255 255 / 50%));
+  color: #1a2035;
+}
+
+:root[data-admin-theme='light'] .bizmenu__panel {
+  border-color: rgb(20 30 60 / 10%);
+  background: rgb(255 255 255 / 98%);
+  box-shadow:
+    0 8px 24px rgb(20 30 60 / 12%),
+    0 2px 8px rgb(20 30 60 / 8%);
+}
+
+:root[data-admin-theme='light'] .bizmenu__panel-title {
+  color: #8a93a8;
+}
+
+:root[data-admin-theme='light'] .bizmenu__option:hover {
+  background-color: rgb(59 111 224 / 6%);
+}
+
+:root[data-admin-theme='light'] .bizmenu__option-name {
+  color: #1a2035;
+}
+
+:root[data-admin-theme='light'] .bizmenu__option--active .bizmenu__option-name {
+  color: #2a5bd0;
+}
+
+:root[data-admin-theme='light'] .bizmenu__option-tagline {
+  color: #8a93a8;
+}
+
+:root[data-admin-theme='light'] .bizmenu__option-check {
+  color: #2a5bd0;
+}
+
+:root[data-admin-theme='light'] .bizmenu__hint {
+  color: #6b7590;
+}
+
+:root[data-admin-theme='light'] .admin__nav-item {
+  color: #3d4a68;
+}
+
+:root[data-admin-theme='light'] .admin__nav-item:hover {
+  color: #1a2035;
+  background-color: rgb(59 111 224 / 6%);
+}
+
+:root[data-admin-theme='light'] .admin__nav-item--active {
+  color: #2a5bd0;
+  background: linear-gradient(135deg, rgb(59 111 224 / 10%), rgb(59 111 224 / 4%));
+}
+
+:root[data-admin-theme='light'] .admin__nav-title {
+  color: #8a93a8;
+}
+
+:root[data-admin-theme='light'] .admin__sidebar-foot {
+  color: #6b7590;
+  border-color: rgb(20 30 60 / 8%);
+}
+
+:root[data-admin-theme='light'] .admin__sidebar-foot .rail__env {
+  color: #4e5a75;
+}
+
+/* 主题切换按钮（侧栏底部） */
+.admin__theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--adm-border, rgb(255 255 255 / 12%));
+  border-radius: 8px;
+  background: transparent;
+  font-size: 12.5px;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.admin__theme-toggle:hover {
+  border-color: var(--ds-color-primary);
+}
+
+/* 浅色模式下 admin__business 顶栏变体 */
+:root[data-admin-theme='light'] .admin__business--bar {
+  border-color: rgb(20 30 60 / 12%);
+  color: #1a2035;
+}

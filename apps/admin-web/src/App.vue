@@ -4,6 +4,7 @@ import { onBeforeUnmount, onMounted } from 'vue'
 import { DsRouteProgress } from '@digitalscopelab/ui'
 
 import { useAdminUserStore } from '@/stores/admin-user'
+import { applyTheme, detectPreferredTheme } from '@/composables/use-theme'
 
 /**
  * B6 多 tab 会话同步：storage 事件跨 tab 广播。
@@ -23,6 +24,7 @@ function onStorageEvent(event: StorageEvent): void {
 }
 
 onMounted(() => {
+  applyTheme(detectPreferredTheme())
   window.addEventListener('storage', onStorageEvent)
 })
 onBeforeUnmount(() => {
