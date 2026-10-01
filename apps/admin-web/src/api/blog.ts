@@ -489,3 +489,109 @@ export function mergeBlogTags(input: { fromId: string; toId: string }): Promise<
 
 /** 系列章节（列表接口已内联返回 chapters；此别名便于页面引用） */
 export type BlogChapter = BlogSeriesChapterItem
+
+/* ---------------- Blog 互动层 API（BLOG-INTERACTIVITY） ---------------- */
+
+export interface BlogCommentAdminItem {
+  id: string
+  postId: string
+  postTitle: string
+  postSlug: string
+  authorName: string
+  authorEmail: string | null
+  content: string
+  parentCommentId: string | null
+  status: 'PENDING' | 'APPROVED' | 'REJECTED'
+  isAdminReply: boolean
+  createdAt: string
+}
+
+export interface BlogGuestbookAdminItem {
+  id: string
+  authorName: string
+  authorEmail: string | null
+  content: string
+  status: 'PENDING' | 'APPROVED' | 'REJECTED'
+  isAdminReply: boolean
+  createdAt: string
+}
+
+export interface BlogAnnouncementItem {
+  id: string
+  title: string
+  content: string
+  level: 'INFO' | 'WARN' | 'UPDATE'
+  isActive: boolean
+  startsAt: string
+  endsAt: string | null
+  createdAt: string
+}
+
+export interface BlogInteractivityListQuery {
+  status?: 'PENDING' | 'APPROVED' | 'REJECTED'
+  page?: number
+}
+
+export function listBlogComments(
+  query: BlogInteractivityListQuery,
+): Promise<{ items: BlogCommentAdminItem[]; total: number }> {
+  const params = new URLSearchParams({ page: String(query.page ?? 1), pageSize: '20' })
+  if (query.status !== undefined) params.set('status', query.status)
+  return api.get(`/api/v1/admin/blog/comments?${params.toString()}`)
+}
+
+export function moderateBlogComment(
+  id: string,
+  action: 'approve' | 'reject' | 'delete',
+): Promise<{ ok: boolean }> {
+  return api.post(`/api/v1/admin/blog/comments/${id}/moderate`, { action })
+}
+
+export function replyBlogComment(id: string, content: string): Promise<{ id: string }> {
+  return api.post(`/api/v1/admin/blog/comments/${id}/reply`, { content })
+}
+
+export function listBlogGuestbook(
+  query: BlogInteractivityListQuery,
+): Promise<{ items: BlogGuestbookAdminItem[]; total: number }> {
+  const params = new URLSearchParams({ page: String(query.page ?? 1), pageSize: '20' })
+  if (query.status !== undefined) params.set('status', query.status)
+  return api.get(`/api/v1/admin/blog/guestbook?${params.toString()}`)
+}
+
+export function moderateBlogGuestbook(
+  id: string,
+  action: 'approve' | 'reject' | 'delete',
+): Promise<{ ok: boolean }> {
+  return api.post(`/api/v1/admin/blog/guestbook/${id}/moderate`, { action })
+}
+
+export function replyBlogGuestbook(id: string, content: string): Promise<{ id: string }> {
+  return api.post(`/api/v1/admin/blog/guestbook/${id}/reply`, { content })
+}
+
+export function listBlogAnnouncements(): Promise<{ items: BlogAnnouncementItem[] }> {
+  return api.get('/api/v1/admin/blog/announcements')
+}
+
+export interface BlogAnnouncementInput {
+  title: string
+  content: string
+  level?: 'INFO' | 'WARN' | 'UPDATE'
+  isActive?: boolean
+}
+
+export function createBlogAnnouncement(input: BlogAnnouncementInput): Promise<{ id: string }> {
+  return api.post('/api/v1/admin/blog/announcements', input)
+}
+
+export function updateBlogAnnouncement(
+  id: string,
+  input: Partial<BlogAnnouncementInput>,
+): Promise<{ ok: boolean }> {
+  return api.patch(`/api/v1/admin/blog/announcements/${id}`, input)
+}
+
+export function deleteBlogAnnouncement(id: string): Promise<{ ok: boolean }> {
+  return api.delete(`/api/v1/admin/blog/announcements/${id}`)
+}

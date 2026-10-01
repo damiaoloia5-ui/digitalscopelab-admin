@@ -78,6 +78,7 @@ export const products: ProductDefinition[] = [
       { label: '系列', to: '/blog/series' },
       { label: '媒体', to: '/blog/media' },
       { label: '分类与标签', to: '/blog/taxonomy' },
+      { label: '互动管理', to: '/blog/interactivity' },
       { label: '导入', to: '/blog/import' },
     ],
   },

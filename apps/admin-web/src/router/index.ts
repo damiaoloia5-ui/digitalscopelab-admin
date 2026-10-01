@@ -93,6 +93,12 @@ const router = createRouter({
       meta: { title: 'Blog 导入中心 · DigitalScope Admin' },
     },
     {
+      path: '/blog/interactivity',
+      name: 'blog-interactivity',
+      component: () => import('@/modules/blog/pages/BlogInteractivityPage.vue'),
+      meta: { title: 'Blog 互动管理 · DigitalScope Admin' },
+    },
+    {
       path: '/blog/taxonomy',
       name: 'blog-taxonomy',
       component: () => import('@/modules/blog/pages/BlogTaxonomyPage.vue'),
