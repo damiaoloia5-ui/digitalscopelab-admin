@@ -215,7 +215,15 @@ watch(posts, (items) => {
               <RouterLink :to="`/blog/posts/${post.id}`" class="bposts__title">
                 {{ post.pinned ? '📌 ' : '' }}{{ post.title }}
               </RouterLink>
-              <div class="bposts__slug">{{ post.slug }} · {{ post.locale }}</div>
+              <div class="bposts__slug">
+                {{ post.slug }} · {{ post.locale }}
+                <span
+                  v-if="post.translationGroupId !== null"
+                  class="bposts__bilingual"
+                  title="双语形态已关联（同组 zh/en 译稿）"
+                  >🔗 双语</span
+                >
+              </div>
             </td>
             <td>{{ KIND_LABEL[post.kind] }}</td>
             <td>
@@ -343,6 +351,13 @@ watch(posts, (items) => {
 
 .bposts__title:hover {
   text-decoration: underline;
+}
+
+.bposts__bilingual {
+  color: var(--ds-color-primary);
+  font-size: 11.5px;
+  font-weight: 600;
+  margin-left: 6px;
 }
 
 .bposts__slug {
