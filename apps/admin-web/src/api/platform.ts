@@ -38,6 +38,16 @@ export function setUserStatus(userId: string, status: 'ACTIVE' | 'BANNED'): Prom
   return api.patch<AdminUserItem>(`/api/v1/admin/users/${userId}/status`, { status })
 }
 
+/** 用户数据处理：重置登录密码（服务端吊销该用户全部会话） */
+export function resetUserPassword(userId: string, newPassword: string): Promise<{ ok: true }> {
+  return api.patch<{ ok: true }>(`/api/v1/admin/users/${userId}/password`, { newPassword })
+}
+
+/** 用户数据处理：删除用户及其全部数据（不可恢复；服务端护栏：不可删自己/ADMIN） */
+export function deleteUserAccount(userId: string): Promise<{ ok: true }> {
+  return api.delete<{ ok: true }>(`/api/v1/admin/users/${userId}`)
+}
+
 /* ---------------- 用户完整画像（ADMIN-V2 #4） ---------------- */
 
 export interface AdminUserTimelineEntry {

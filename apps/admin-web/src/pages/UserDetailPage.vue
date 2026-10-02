@@ -5,7 +5,13 @@ import { useRoute, useRouter } from 'vue-router'
 import { ApiClientError } from '@digitalscopelab/api-client'
 import { DsTag } from '@digitalscopelab/ui'
 
-import { getUserDetail, setUserStatus, type AdminUserDetailData } from '@/api/platform'
+import {
+  deleteUserAccount,
+  getUserDetail,
+  resetUserPassword,
+  setUserStatus,
+  type AdminUserDetailData,
+} from '@/api/platform'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 
 /**
@@ -57,14 +63,57 @@ async function load(): Promise<void> {
 
 async function toggleStatus(): Promise<void> {
   if (detail.value === null) return
-  const next = detail.value.status === 'ACTIVE' ? 'BANNED' : 'ACTIVE'
-  if (next === 'BANNED' && !window.confirm(`确定封禁「${detail.value.displayName}」？`)) return
+  const target = detail.value.status === 'ACTIVE' ? 'BANNED' : 'ACTIVE'
+  if (target === 'BANNED' && !window.confirm(`确定封禁「${detail.value.displayName}」？`)) return
   actionBusy.value = true
   try {
-    await setUserStatus(userId.value, next)
+    await setUserStatus(userId.value, target)
     await load()
   } catch (thrown) {
     error.value = thrown instanceof ApiClientError ? thrown.message : '操作失败'
+  } finally {
+    actionBusy.value = false
+  }
+}
+
+/** 用户数据处理（本轮）：重置密码弹层 */
+const resetOpen = ref(false)
+const resetPassword = ref('')
+
+async function submitReset(): Promise<void> {
+  if (resetPassword.value.length < 8) {
+    error.value = '新密码至少 8 位'
+    return
+  }
+  actionBusy.value = true
+  error.value = null
+  try {
+    await resetUserPassword(userId.value, resetPassword.value)
+    resetOpen.value = false
+    resetPassword.value = ''
+    await load()
+  } catch (thrown) {
+    error.value = thrown instanceof ApiClientError ? thrown.message : '重置失败'
+  } finally {
+    actionBusy.value = false
+  }
+}
+
+async function removeUser(): Promise<void> {
+  if (detail.value === null) return
+  if (
+    !window.confirm(
+      `确定删除用户「${detail.value.displayName}」？\n其全部会话、登录身份、云端项目与图表将被一并删除，不可恢复。`,
+    )
+  ) {
+    return
+  }
+  actionBusy.value = true
+  try {
+    await deleteUserAccount(userId.value)
+    void router.replace('/users')
+  } catch (thrown) {
+    error.value = thrown instanceof ApiClientError ? thrown.message : '删除失败'
   } finally {
     actionBusy.value = false
   }
@@ -118,15 +167,59 @@ onMounted(() => void load())
                 <span class="udetail__meta-item">{{ detail.projectCount }} 个项目</span>
               </div>
             </div>
-            <button
-              type="button"
-              class="udetail__action"
-              :disabled="actionBusy"
-              @click="toggleStatus"
-            >
-              {{ detail.status === 'ACTIVE' ? '封禁' : '解封' }}
-            </button>
+            <div class="udetail__actions">
+              <button
+                type="button"
+                class="udetail__action"
+                :disabled="actionBusy"
+                @click="toggleStatus"
+              >
+                {{ detail.status === 'ACTIVE' ? '封禁' : '解封' }}
+              </button>
+              <button
+                type="button"
+                class="udetail__action udetail__action--primary"
+                :disabled="actionBusy"
+                @click="((resetOpen = true), (resetPassword = ''))"
+              >
+                重置密码
+              </button>
+              <button
+                v-if="detail.role !== 'ADMIN'"
+                type="button"
+                class="udetail__action udetail__action--danger"
+                :disabled="actionBusy"
+                @click="removeUser"
+              >
+                删除用户
+              </button>
+            </div>
           </div>
+
+          <!-- 重置密码弹层 -->
+          <form v-if="resetOpen" class="udetail__reset" @submit.prevent="submitReset">
+            <p class="udetail__reset-title">重置登录密码</p>
+            <input
+              v-model="resetPassword"
+              type="password"
+              placeholder="新密码（≥8 位）"
+              minlength="8"
+              maxlength="128"
+              autocomplete="new-password"
+              required
+            />
+            <p class="udetail__reset-hint">重置后该用户的全部登录会话将被吊销。</p>
+            <div class="udetail__reset-actions">
+              <button type="button" class="udetail__action" @click="resetOpen = false">取消</button>
+              <button
+                type="submit"
+                class="udetail__action udetail__action--primary"
+                :disabled="actionBusy"
+              >
+                {{ actionBusy ? '提交中…' : '确认重置' }}
+              </button>
+            </div>
+          </form>
 
           <!-- 绑定身份 -->
           <div class="udetail__section">
@@ -152,7 +245,11 @@ onMounted(() => void load())
           <div class="udetail__section">
             <h3 class="udetail__section-title">活跃设备（{{ detail.activeSessions.length }}）</h3>
             <div class="udetail__sessions">
-              <div v-for="session in detail.activeSessions" :key="session.id" class="udetail__session">
+              <div
+                v-for="session in detail.activeSessions"
+                :key="session.id"
+                class="udetail__session"
+              >
                 <span class="udetail__session-time">
                   最近活跃 {{ formatTime(session.lastSeenAt) }}
                 </span>
@@ -301,6 +398,60 @@ onMounted(() => void load())
   font-size: 14px;
   cursor: pointer;
   flex-shrink: 0;
+}
+
+.udetail__actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.udetail__action--primary {
+  color: var(--ds-color-primary-strong);
+  border-color: color-mix(in srgb, var(--ds-color-primary) 40%, var(--ds-color-line));
+}
+
+.udetail__action--danger {
+  color: #b42318;
+  border-color: rgb(180 35 24 / 30%);
+}
+
+.udetail__reset {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px dashed var(--ds-color-line);
+  border-radius: 10px;
+  max-width: 380px;
+}
+
+.udetail__reset-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.udetail__reset input {
+  padding: 9px 12px;
+  border: 1px solid var(--ds-color-line);
+  border-radius: 8px;
+  background-color: var(--ds-color-canvas);
+  font-size: 14px;
+  color: inherit;
+}
+
+.udetail__reset-hint {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ds-color-text-muted);
+}
+
+.udetail__reset-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .udetail__action:hover {

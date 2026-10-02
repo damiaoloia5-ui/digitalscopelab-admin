@@ -5,10 +5,11 @@ import { ApiClientError } from '@digitalscopelab/api-client'
 import type { AdminUserItem } from '@digitalscopelab/types'
 import { DsTag } from '@digitalscopelab/ui'
 
-import { listUsers, setUserStatus } from '@/api/platform'
+import { deleteUserAccount, listUsers, resetUserPassword, setUserStatus } from '@/api/platform'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 
-/** 用户管理：搜索、列表（完整业务标识，§9 可见性契约）、封禁/解封 */
+/** 用户管理：搜索、列表（完整业务标识，§9 可见性契约）、封禁/解封；
+ *  用户数据处理（本轮）：重置密码 + 删除用户 */
 
 const users = ref<AdminUserItem[]>([])
 const total = ref(0)
@@ -16,6 +17,11 @@ const page = ref(1)
 const search = ref('')
 const loading = ref(false)
 const actionError = ref<string | null>(null)
+
+/** 重置密码弹层状态 */
+const resetTarget = ref<AdminUserItem | null>(null)
+const resetPassword = ref('')
+const resetSubmitting = ref(false)
 
 const PROVIDER_LABEL: Record<string, string> = { PHONE: '手机', WECHAT: '微信', EMAIL: '邮箱' }
 
@@ -57,6 +63,47 @@ async function toggleStatus(user: AdminUserItem): Promise<void> {
     await load()
   } catch (thrown) {
     actionError.value = thrown instanceof ApiClientError ? thrown.message : '操作失败'
+  }
+}
+
+function openResetForm(user: AdminUserItem): void {
+  resetTarget.value = user
+  resetPassword.value = ''
+}
+
+async function submitReset(): Promise<void> {
+  if (resetTarget.value === null) return
+  if (resetPassword.value.length < 8) {
+    actionError.value = '新密码至少 8 位'
+    return
+  }
+  resetSubmitting.value = true
+  actionError.value = null
+  try {
+    await resetUserPassword(resetTarget.value.id, resetPassword.value)
+    resetTarget.value = null
+    resetPassword.value = ''
+  } catch (thrown) {
+    actionError.value = thrown instanceof ApiClientError ? thrown.message : '重置失败'
+  } finally {
+    resetSubmitting.value = false
+  }
+}
+
+async function removeUser(user: AdminUserItem): Promise<void> {
+  if (
+    !window.confirm(
+      `确定删除用户「${user.displayName ?? user.id}」？\n其全部会话、登录身份、云端项目与图表将被一并删除，不可恢复。`,
+    )
+  ) {
+    return
+  }
+  actionError.value = null
+  try {
+    await deleteUserAccount(user.id)
+    await load()
+  } catch (thrown) {
+    actionError.value = thrown instanceof ApiClientError ? thrown.message : '删除失败'
   }
 }
 
@@ -175,10 +222,53 @@ onMounted(() => void load())
               >
                 {{ user.status === 'BANNED' ? '解封' : '封禁' }}
               </button>
+              <button type="button" class="users__reset" @click="openResetForm(user)">
+                重置密码
+              </button>
+              <button
+                v-if="user.role !== 'ADMIN'"
+                type="button"
+                class="users__ban"
+                @click="removeUser(user)"
+              >
+                删除
+              </button>
             </td>
           </tr>
         </tbody>
       </table>
+
+      <!-- 重置密码弹层 -->
+      <form v-if="resetTarget !== null" class="users__reset-form" @submit.prevent="submitReset">
+        <p class="users__reset-title">重置密码 · {{ resetTarget.displayName ?? resetTarget.id }}</p>
+        <input
+          v-model="resetPassword"
+          class="users__search"
+          type="password"
+          placeholder="新密码（≥8 位）"
+          minlength="8"
+          maxlength="128"
+          autocomplete="new-password"
+          required
+        />
+        <p class="users__reset-hint">重置后该用户的全部登录会话将被吊销。</p>
+        <div class="users__reset-actions">
+          <button
+            type="button"
+            class="users__button"
+            @click="((resetTarget = null), (resetPassword = ''))"
+          >
+            取消
+          </button>
+          <button
+            type="submit"
+            class="users__button users__button--primary"
+            :disabled="resetSubmitting"
+          >
+            {{ resetSubmitting ? '提交中…' : '确认重置' }}
+          </button>
+        </div>
+      </form>
 
       <div class="users__pager">
         <button
@@ -324,12 +414,55 @@ onMounted(() => void load())
   cursor: pointer;
 }
 
+.users__action button + button {
+  margin-left: 10px;
+}
+
 .users__ban {
   color: #b42318;
 }
 
 .users__unban {
   color: var(--ds-color-teal);
+}
+
+.users__reset {
+  color: var(--ds-color-primary-strong);
+}
+
+.users__reset-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px dashed var(--ds-color-line);
+  border-radius: var(--ds-radius-md);
+  background-color: var(--ds-color-surface);
+  max-width: 420px;
+}
+
+.users__reset-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.users__reset-hint {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ds-color-text-muted);
+}
+
+.users__reset-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.users__button--primary {
+  background-color: var(--ds-color-primary);
+  border-color: var(--ds-color-primary);
+  color: #fff;
 }
 
 .users__pager {

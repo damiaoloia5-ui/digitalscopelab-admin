@@ -34,6 +34,7 @@ describe('useAdminUserStore.loginByPassword', () => {
     expect(postMock).toHaveBeenCalledExactlyOnceWith('/api/v1/auth/username/login', {
       username: 'admin',
       password: 'a'.repeat(12),
+      scope: 'admin',
     })
     expect(store.user?.id).toBe('u1')
     expect(store.isAdmin).toBe(true)
