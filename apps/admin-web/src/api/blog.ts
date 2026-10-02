@@ -579,6 +579,8 @@ export interface BlogAnnouncementInput {
   content: string
   level?: 'INFO' | 'WARN' | 'UPDATE'
   isActive?: boolean
+  /** ISO 日期时间（zod datetime offset）；null = 不设结束时间 */
+  endsAt?: string | null
 }
 
 export function createBlogAnnouncement(input: BlogAnnouncementInput): Promise<{ id: string }> {
