@@ -144,6 +144,73 @@
   color-scheme: dark;
 }
 
+/* 整站主题权威覆盖（admin-theme.css 整站主题段）：html[data-admin-theme]
+ * 由 use-theme.ts 恒定写入，选择器特异性 (0,3,0) 高于上方媒体查询 (0,1,0)
+ * 与 data-theme 手动兜底 (0,2,0)——admin 后台的明暗一律跟全局主题走。 */
+:root[data-admin-theme='light'] .authoring {
+  --au-canvas: #f6f7fa;
+  --au-surface: #ffffff;
+  --au-surface-2: #fbfcfe;
+  --au-line: #e4e7ee;
+  --au-line-strong: #d3d8e3;
+  --au-text: #131b2c;
+  --au-text-secondary: #4d5a72;
+  --au-text-muted: #8a94a8;
+  --au-accent: #2456e6;
+  --au-accent-strong: #1c43bd;
+  --au-accent-soft: #e9effd;
+  --au-ok: #0e9f8a;
+  --au-ok-soft: #e3f5f1;
+  --au-warn: #b2720f;
+  --au-warn-soft: #faf0dc;
+  --au-error: #b42318;
+  --au-error-soft: #fef3f2;
+  --au-info: #2456e6;
+  --au-info-soft: #e9effd;
+  --au-archived: #8a94a8;
+  --au-editor-bg: #ffffff;
+  --au-editor-text: #131b2c;
+  --au-editor-muted: #8a94a8;
+  --au-editor-line: #eceff5;
+  --au-editor-selection: rgba(36, 86, 230, 0.16);
+  --au-editor-active-line: rgba(19, 27, 44, 0.035);
+  --au-shadow: 0 8px 24px -12px rgba(16, 24, 40, 0.14);
+  --au-toolbar-hover: rgba(19, 27, 44, 0.06);
+  color-scheme: light;
+}
+
+:root[data-admin-theme='dark'] .authoring {
+  --au-canvas: #0b0f1a;
+  --au-surface: #111726;
+  --au-surface-2: #151d30;
+  --au-line: #232c44;
+  --au-line-strong: #2e3a58;
+  --au-text: #e5e9f2;
+  --au-text-secondary: #aab4c8;
+  --au-text-muted: #77839c;
+  --au-accent: #6d8dff;
+  --au-accent-strong: #8fa4ff;
+  --au-accent-soft: rgba(109, 141, 255, 0.14);
+  --au-ok: #2bbfa4;
+  --au-ok-soft: rgba(43, 191, 164, 0.14);
+  --au-warn: #e2a33c;
+  --au-warn-soft: rgba(226, 163, 60, 0.14);
+  --au-error: #f97066;
+  --au-error-soft: rgba(249, 112, 102, 0.12);
+  --au-info: #6d8dff;
+  --au-info-soft: rgba(109, 141, 255, 0.14);
+  --au-archived: #77839c;
+  --au-editor-bg: #0e1422;
+  --au-editor-text: #dbe1ee;
+  --au-editor-muted: #77839c;
+  --au-editor-line: #1d2640;
+  --au-editor-selection: rgba(109, 141, 255, 0.3);
+  --au-editor-active-line: rgba(109, 141, 255, 0.06);
+  --au-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.5);
+  --au-toolbar-hover: rgba(255, 255, 255, 0.07);
+  color-scheme: dark;
+}
+
 /* ---------------- 共享母题 ---------------- */
 
 /* Section Label：mono 小写 + 字母间距 + 细分隔线 */

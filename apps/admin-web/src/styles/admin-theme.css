@@ -258,26 +258,258 @@
   color: #4e5a75;
 }
 
+/* ---------------- 业务切换器 bizmenu（侧栏顶部，自定义下拉） ----------------
+ * 基础态 = 深色主题；浅色覆盖见下方 data-admin-theme="light" 段。
+ * 结构：.bizmenu（relative 锚点）> trigger（glyph + label + chevron）
+ *       + panel（absolute 浮层，绝不占据布局）+ hint（当前业务定位一行）。
+ * glyph 字块：业务名首字 + 品牌渐变底（与导航激活条/标题圆点同语言）。 */
+
+.bizmenu {
+  position: relative;
+  margin-top: 14px;
+}
+
+.bizmenu__trigger {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 10px;
+  background-color: rgb(255 255 255 / 5%);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.15s var(--adm-ease-out),
+    border-color 0.15s var(--adm-ease-out),
+    box-shadow 0.15s var(--adm-ease-out);
+}
+
+.bizmenu__trigger:hover {
+  background-color: rgb(255 255 255 / 8%);
+  border-color: rgb(255 255 255 / 20%);
+}
+
+.bizmenu__trigger:focus-visible {
+  outline: none;
+  border-color: var(--adm-brand, #5b8cff);
+  box-shadow: 0 0 0 3px var(--adm-glow);
+}
+
+.bizmenu__trigger[aria-expanded='true'] {
+  border-color: rgb(91 140 255 / 45%);
+  background-color: rgb(36 86 230 / 14%);
+}
+
+.bizmenu__glyph {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #4d7cff, var(--adm-accent-2, #7c5cff));
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgb(36 86 230 / 30%);
+}
+
+.bizmenu__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bizmenu__chevron {
+  flex: none;
+  color: rgb(255 255 255 / 55%);
+  transition: transform 0.2s var(--adm-ease-out);
+}
+
+.bizmenu__chevron--open {
+  transform: rotate(180deg);
+  color: var(--adm-brand, #5b8cff);
+}
+
+/* 浮层：absolute——打开时覆盖在导航之上，绝不挤压侧栏布局 */
+.bizmenu__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  max-height: min(60vh, 400px);
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 12px;
+  background-color: rgb(18 24 42 / 96%);
+  backdrop-filter: blur(16px) saturate(140%);
+  transform-origin: top left;
+  box-shadow:
+    0 16px 40px -12px rgb(0 0 0 / 55%),
+    0 4px 12px -4px rgb(0 0 0 / 35%);
+}
+
+.bizmenu__panel-title {
+  padding: 6px 10px 5px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgb(255 255 255 / 40%);
+}
+
+.bizmenu__option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 9px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.13s var(--adm-ease-out);
+}
+
+.bizmenu__option:hover,
+.bizmenu__option:focus-visible {
+  background-color: rgb(255 255 255 / 6%);
+  outline: none;
+}
+
+.bizmenu__option:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--adm-brand, #5b8cff);
+}
+
+.bizmenu__option--active {
+  background-color: rgb(36 86 230 / 22%);
+}
+
+.bizmenu__option-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5px;
+}
+
+.bizmenu__option-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: rgb(255 255 255 / 92%);
+}
+
+.bizmenu__option--active .bizmenu__option-name {
+  color: #fff;
+}
+
+.bizmenu__option-tagline {
+  font-size: 11.5px;
+  color: rgb(255 255 255 / 42%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bizmenu__option-check {
+  flex: none;
+  width: 16px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--adm-brand, #5b8cff);
+}
+
+/* 当前业务定位提示（trigger 下方一行，静音级） */
+.bizmenu__hint {
+  margin: 7px 2px 0;
+  padding: 0 8px;
+  font-size: 11.5px;
+  color: rgb(255 255 255 / 38%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 弹层开合动效（Transition name=bizmenu__pop） */
+.bizmenu__pop-enter-active {
+  transition:
+    opacity 0.18s var(--adm-ease-out),
+    transform 0.18s var(--adm-ease-out);
+}
+
+.bizmenu__pop-leave-active {
+  transition: opacity 0.12s ease;
+}
+
+.bizmenu__pop-enter-from {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+}
+
+.bizmenu__pop-leave-to {
+  opacity: 0;
+}
+
+/* 浅色模式：业务切换器（侧栏浅底） */
 :root[data-admin-theme='light'] .bizmenu__trigger {
-  border-color: rgb(20 30 60 / 12%);
-  background: linear-gradient(135deg, rgb(255 255 255 / 80%), rgb(255 255 255 / 50%));
+  border-color: rgb(20 30 60 / 14%);
+  background: rgb(255 255 255 / 72%);
   color: #1a2035;
+}
+
+:root[data-admin-theme='light'] .bizmenu__trigger:hover {
+  background: #fff;
+  border-color: rgb(20 30 60 / 22%);
+}
+
+:root[data-admin-theme='light'] .bizmenu__trigger[aria-expanded='true'] {
+  border-color: rgb(59 111 224 / 45%);
+  background: rgb(59 111 224 / 7%);
+}
+
+:root[data-admin-theme='light'] .bizmenu__chevron {
+  color: #8a93a8;
+}
+
+:root[data-admin-theme='light'] .bizmenu__chevron--open {
+  color: #2a5bd0;
 }
 
 :root[data-admin-theme='light'] .bizmenu__panel {
   border-color: rgb(20 30 60 / 10%);
-  background: rgb(255 255 255 / 98%);
+  background-color: rgb(255 255 255 / 97%);
   box-shadow:
-    0 8px 24px rgb(20 30 60 / 12%),
-    0 2px 8px rgb(20 30 60 / 8%);
+    0 16px 40px -12px rgb(20 30 60 / 18%),
+    0 4px 12px -4px rgb(20 30 60 / 10%);
 }
 
 :root[data-admin-theme='light'] .bizmenu__panel-title {
   color: #8a93a8;
 }
 
-:root[data-admin-theme='light'] .bizmenu__option:hover {
+:root[data-admin-theme='light'] .bizmenu__option:hover,
+:root[data-admin-theme='light'] .bizmenu__option:focus-visible {
   background-color: rgb(59 111 224 / 6%);
+}
+
+:root[data-admin-theme='light'] .bizmenu__option:focus-visible {
+  box-shadow: inset 0 0 0 1.5px #3b6fe0;
+}
+
+:root[data-admin-theme='light'] .bizmenu__option--active {
+  background-color: rgb(59 111 224 / 10%);
 }
 
 :root[data-admin-theme='light'] .bizmenu__option-name {
@@ -297,7 +529,7 @@
 }
 
 :root[data-admin-theme='light'] .bizmenu__hint {
-  color: #6b7590;
+  color: #8a93a8;
 }
 
 :root[data-admin-theme='light'] .admin__nav-item {
@@ -378,4 +610,178 @@
   border-radius: 12px;
   border: 1px solid var(--ds-color-line);
   background-color: var(--ds-color-surface);
+}
+
+/* ---------------- 整站深浅主题（全量 token 翻转） ----------------
+ * 事实源：html[data-admin-theme]（use-theme.ts 写入，main.ts 挂载前先应用防闪帧）。
+ * 三层接入：
+ * 1) ds token（.admin 作用域双值）——壳层顶栏/内容区/卡片/表格/共享 ui 组件全量翻转；
+ * 2) au token（:root 级双值）——teleport 到 body 的命令面板、cadmin 页等
+ *    无 .authoring 祖先的消费方（同时修复其 var 未定义的潜在缺陷）；
+ * 3) authoring.css 内 :root[data-admin-theme] .authoring 权威覆盖
+ *    （优先级高于 prefers-color-scheme 与 data-theme 手动兜底）。
+ * 登录页为独立自持设计（硬编码配色），不随主题翻转。
+ */
+
+.admin {
+  color: var(--ds-color-text);
+}
+
+/* 深色：ds token 深靛蓝系（与 --adm 深色值同一坐标系） */
+:root[data-admin-theme='dark'] .admin {
+  color-scheme: dark;
+  --ds-color-primary: #5b8cff;
+  --ds-color-primary-strong: #7aa8ff;
+  --ds-color-primary-soft: rgba(91, 140, 255, 0.16);
+  --ds-color-teal: #2bbfa4;
+  --ds-color-teal-soft: rgba(43, 191, 164, 0.14);
+  --ds-color-amber: #e2a33c;
+  --ds-color-amber-soft: rgba(226, 163, 60, 0.14);
+  --ds-color-text: #e8ecf4;
+  --ds-color-text-secondary: #a3adc2;
+  --ds-color-text-muted: #6b7590;
+  --ds-color-surface: #141a2e;
+  --ds-color-canvas: #0e1220;
+  --ds-color-line: #232c44;
+  --ds-shadow-sm: 0 1px 2px rgb(0 0 0 / 24%);
+  --ds-shadow-md: 0 8px 24px -8px rgb(0 0 0 / 46%);
+}
+
+:root[data-admin-theme='light'] .admin {
+  color-scheme: light;
+}
+
+/* 深色：内容区环境层改亮色点阵/光晕（深底上暗点不可见） */
+:root[data-admin-theme='dark'] .admin__stage {
+  background:
+    radial-gradient(640px 280px at 68% -60px, rgb(91 140 255 / 9%), transparent 70%),
+    radial-gradient(520px 240px at 8% 108%, rgb(124 92 255 / 7%), transparent 70%),
+    radial-gradient(rgb(255 255 255 / 4.5%) 1px, transparent 1.5px);
+  background-size:
+    auto,
+    auto,
+    26px 26px;
+  mask-image: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0.9),
+    rgb(0 0 0 / 0.45) 45%,
+    rgb(0 0 0 / 0.75)
+  );
+}
+
+/* au token :root 级双值（浅色 = 与 authoring 浅色基线一致） */
+:root[data-admin-theme='light'] {
+  color-scheme: light;
+  --au-canvas: #f6f7fa;
+  --au-surface: #ffffff;
+  --au-surface-2: #fbfcfe;
+  --au-line: #e4e7ee;
+  --au-line-strong: #d3d8e3;
+  --au-text: #131b2c;
+  --au-text-secondary: #4d5a72;
+  --au-text-muted: #8a94a8;
+  --au-accent: #2456e6;
+  --au-accent-strong: #1c43bd;
+  --au-accent-soft: #e9effd;
+  --au-ok: #0e9f8a;
+  --au-ok-soft: #e3f5f1;
+  --au-warn: #b2720f;
+  --au-warn-soft: #faf0dc;
+  --au-error: #b42318;
+  --au-error-soft: #fef3f2;
+  --au-info: #2456e6;
+  --au-info-soft: #e9effd;
+  --au-archived: #8a94a8;
+  --au-editor-bg: #ffffff;
+  --au-editor-text: #131b2c;
+  --au-editor-muted: #8a94a8;
+  --au-editor-line: #eceff5;
+  --au-editor-selection: rgba(36, 86, 230, 0.16);
+  --au-editor-active-line: rgba(19, 27, 44, 0.035);
+  --au-shadow: 0 8px 24px -12px rgba(16, 24, 40, 0.14);
+  --au-toolbar-hover: rgba(19, 27, 44, 0.06);
+}
+
+/* au token 深色（与 authoring 深色媒体块一致） */
+:root[data-admin-theme='dark'] {
+  color-scheme: dark;
+  --au-canvas: #0b0f1a;
+  --au-surface: #111726;
+  --au-surface-2: #151d30;
+  --au-line: #232c44;
+  --au-line-strong: #2e3a58;
+  --au-text: #e5e9f2;
+  --au-text-secondary: #aab4c8;
+  --au-text-muted: #77839c;
+  --au-accent: #6d8dff;
+  --au-accent-strong: #8fa4ff;
+  --au-accent-soft: rgba(109, 141, 255, 0.14);
+  --au-ok: #2bbfa4;
+  --au-ok-soft: rgba(43, 191, 164, 0.14);
+  --au-warn: #e2a33c;
+  --au-warn-soft: rgba(226, 163, 60, 0.14);
+  --au-error: #f97066;
+  --au-error-soft: rgba(249, 112, 102, 0.12);
+  --au-info: #6d8dff;
+  --au-info-soft: rgba(109, 141, 255, 0.14);
+  --au-archived: #77839c;
+  --au-editor-bg: #0e1422;
+  --au-editor-text: #dbe1ee;
+  --au-editor-muted: #77839c;
+  --au-editor-line: #1d2640;
+  --au-editor-selection: rgba(109, 141, 255, 0.3);
+  --au-editor-active-line: rgba(109, 141, 255, 0.06);
+  --au-shadow: 0 8px 24px -12px rgb(0 0 0 / 50%);
+  --au-toolbar-hover: rgba(255, 255, 255, 0.07);
+}
+
+/* 浅色：侧栏/抽屉文字基线（原 rgba 白在浅底不可读） */
+:root[data-admin-theme='light'] .admin__sidebar,
+:root[data-admin-theme='light'] .admin__drawer {
+  color: #3d4a68;
+}
+
+/* 浅色：移动端抽屉容器 + 关闭钮 + 业务 select */
+:root[data-admin-theme='light'] .admin__drawer {
+  background: linear-gradient(180deg, #f0f2f8, #e8eaf2);
+  box-shadow: 12px 0 40px rgb(20 30 60 / 18%);
+}
+
+:root[data-admin-theme='light'] .admin__drawer-close {
+  border-color: rgb(20 30 60 / 16%);
+  color: #4e5a75;
+}
+
+:root[data-admin-theme='light'] .admin__drawer-close:hover {
+  background: rgb(59 111 224 / 8%);
+  color: #1a2035;
+}
+
+:root[data-admin-theme='light'] .admin__business {
+  border-color: rgb(20 30 60 / 12%);
+  background: rgb(255 255 255 / 72%);
+  color: #1a2035;
+}
+
+:root[data-admin-theme='light'] .admin__logout {
+  color: #4e5a75;
+}
+
+:root[data-admin-theme='light'] .admin__logout:hover {
+  background: rgb(59 111 224 / 8%);
+  color: #1a2035;
+}
+
+:root[data-admin-theme='light'] .admin__sidebar-foot code {
+  color: #8a93a8;
+}
+
+/* 整站画布：body 背景随主题翻转（ui 包 base.css 的 body 背景取 :root 级
+ * token，恒为浅色——admin 主题在 body 上显式覆盖；登录页自有满屏底色不受影响） */
+:root[data-admin-theme='dark'] body {
+  background-color: #0e1220;
+}
+
+:root[data-admin-theme='light'] body {
+  background-color: #f6f7fa;
 }

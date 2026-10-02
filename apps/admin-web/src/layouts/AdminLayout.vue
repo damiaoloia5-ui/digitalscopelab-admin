@@ -52,16 +52,29 @@ function onBizMenuOutsideClick(event: MouseEvent): void {
   }
 }
 
+/** 弹层打开时 Escape 关闭——window 级监听（焦点不必在触发器上也能关） */
+function onBizMenuKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape') bizMenuOpen.value = false
+}
+
 function handleBizSelect(id: string): void {
   bizMenuOpen.value = false
   if (id !== currentBusiness.value) selectBusiness(id as Parameters<typeof selectBusiness>[0])
 }
 
+watch(bizMenuOpen, (open) => {
+  if (open) window.addEventListener('keydown', onBizMenuKeydown)
+  else window.removeEventListener('keydown', onBizMenuKeydown)
+})
+
 onMounted(() => {
   currentTheme.value = detectPreferredTheme()
   document.addEventListener('click', onBizMenuOutsideClick)
 })
-onBeforeUnmount(() => document.removeEventListener('click', onBizMenuOutsideClick))
+onBeforeUnmount(() => {
+  document.removeEventListener('click', onBizMenuOutsideClick)
+  window.removeEventListener('keydown', onBizMenuKeydown)
+})
 
 /** 深浅主题切换 */
 const currentTheme = ref<AdminTheme>('dark')
@@ -151,6 +164,9 @@ async function handleLogout(): Promise<void> {
           aria-haspopup="listbox"
           @click="bizMenuOpen = !bizMenuOpen"
         >
+          <span class="bizmenu__glyph" aria-hidden="true">{{
+            currentBusinessNameZh.charAt(0)
+          }}</span>
           <span class="bizmenu__label">{{ currentBusinessNameZh }}</span>
           <svg
             class="bizmenu__chevron"
@@ -170,7 +186,8 @@ async function handleLogout(): Promise<void> {
             />
           </svg>
         </button>
-        <Transition name="bizmenu__pop">
+        <!-- duration 显式声明：卸载不依赖 transitionend（无焦点/节流视图下事件不派发） -->
+        <Transition name="bizmenu__pop" :duration="{ enter: 220, leave: 160 }">
           <div v-if="bizMenuOpen" class="bizmenu__panel" role="listbox" :aria-label="'切换业务'">
             <p class="bizmenu__panel-title">切换业务</p>
             <button
@@ -183,13 +200,14 @@ async function handleLogout(): Promise<void> {
               :class="{ 'bizmenu__option--active': item.id === currentBusiness }"
               @click="handleBizSelect(item.id)"
             >
-              <span class="bizmenu__option-check" aria-hidden="true">{{
-                item.id === currentBusiness ? '✓' : ''
-              }}</span>
+              <span class="bizmenu__glyph" aria-hidden="true">{{ item.nameZh.charAt(0) }}</span>
               <span class="bizmenu__option-body">
                 <span class="bizmenu__option-name">{{ item.nameZh }}</span>
                 <span class="bizmenu__option-tagline">{{ item.tagline }}</span>
               </span>
+              <span class="bizmenu__option-check" aria-hidden="true">{{
+                item.id === currentBusiness ? '✓' : ''
+              }}</span>
             </button>
           </div>
         </Transition>
