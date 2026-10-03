@@ -171,9 +171,17 @@ export function uploadOpenArtifact(
       }
       const failure = payload as {
         success?: boolean
+        data?: OpenProjectDetail
         error?: { code: string; message: string }
       } | null
-      if ((xhr.status >= 200 && xhr.status < 300 && failure?.success !== false) === false) {
+      // 200 但非 JSON/缺 data（代理层异常响应等）也按失败处理——
+      // 否则 resolve(undefined.data) 会在事件回调里抛错且 Promise 永不落定
+      const ok =
+        xhr.status >= 200 &&
+        xhr.status < 300 &&
+        failure?.success !== false &&
+        failure?.data !== undefined
+      if (!ok) {
         reject(
           new ApiClientError(
             failure?.error?.code ?? 'HTTP_ERROR',
@@ -183,7 +191,7 @@ export function uploadOpenArtifact(
         )
         return
       }
-      resolve((payload as { data: OpenProjectDetail }).data)
+      resolve(failure?.data as OpenProjectDetail)
     }
     xhr.send(form)
   })

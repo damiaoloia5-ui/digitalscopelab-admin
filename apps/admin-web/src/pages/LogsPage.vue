@@ -81,6 +81,7 @@ const PRODUCT_LABEL: Record<string, string> = {
   diagram: 'Diagram',
   blog: 'Blog',
   main: 'Main',
+  open: 'Open',
 }
 
 const PRODUCT_OPTIONS = [
@@ -89,6 +90,7 @@ const PRODUCT_OPTIONS = [
   { value: 'diagram', label: 'Diagram' },
   { value: 'blog', label: 'Blog' },
   { value: 'main', label: 'Main' },
+  { value: 'open', label: 'Open' },
 ]
 
 function productLabel(product: string): string {
@@ -268,6 +270,11 @@ onMounted(() => void load())
 }
 
 .logs__product[data-product='diagram'] {
+  color: var(--ds-color-primary-strong);
+  border-color: color-mix(in srgb, var(--ds-color-primary) 36%, var(--ds-color-line));
+}
+
+.logs__product[data-product='open'] {
   color: var(--ds-color-primary-strong);
   border-color: color-mix(in srgb, var(--ds-color-primary) 36%, var(--ds-color-line));
 }
