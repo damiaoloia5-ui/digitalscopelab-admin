@@ -7,7 +7,8 @@ import { useAdminUserStore } from '@/stores/admin-user'
 /**
  * DigitalScope Admin 路由：
  * - `/` 总览（生态级计数）
- * - `/diagram/*` 产品模块（Product Registry 中的 diagram）
+ * - `/diagram/*` `/intelligence` `/blog/*` `/open/*` `/main/*` `/tools/*` 产品模块
+ *   （Product Registry 中的六个产品；/open 为开源台，ADR-030）
  * - `/users` `/audit` `/settings` 平台公共能力
  * - `/system/*` 系统能力
  * - 历史 URL（/projects /analytics /logs /config）全部兼容重定向，不静默失效
@@ -103,6 +104,24 @@ const router = createRouter({
       name: 'blog-taxonomy',
       component: () => import('@/modules/blog/pages/BlogTaxonomyPage.vue'),
       meta: { title: 'Blog 分类与标签 · DigitalScope Admin' },
+    },
+
+    // ---- 产品模块：DigitalScope Open（开源台，ADR-030） ----
+    {
+      path: '/open',
+      redirect: '/open/projects',
+    },
+    {
+      path: '/open/projects',
+      name: 'open-projects',
+      component: () => import('@/modules/open/pages/OpenProjectsPage.vue'),
+      meta: { title: 'Open 项目 · DigitalScope Admin' },
+    },
+    {
+      path: '/open/projects/:id',
+      name: 'open-project-edit',
+      component: () => import('@/modules/open/pages/OpenProjectEditPage.vue'),
+      meta: { title: 'Open 项目编辑 · DigitalScope Admin' },
     },
 
     // ---- 产品模块：DigitalScopeLab Main（CMS + 发布链） ----

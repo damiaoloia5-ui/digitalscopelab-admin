@@ -20,7 +20,8 @@ export interface NavGroup {
   items: NavItem[]
 }
 
-export type BusinessId = 'platform' | 'diagram' | 'intelligence' | 'blog' | 'main' | 'tools'
+export type BusinessId =
+  'platform' | 'diagram' | 'intelligence' | 'blog' | 'open' | 'main' | 'tools'
 
 export interface BusinessDefinition {
   id: BusinessId

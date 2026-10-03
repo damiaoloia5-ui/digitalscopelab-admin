@@ -35,6 +35,7 @@ describe('business registry', () => {
       'diagram',
       'intelligence',
       'blog',
+      'open',
       'main',
       'tools',
     ])
@@ -53,6 +54,7 @@ describe('businessForPath（URL 权威）', () => {
     expect(businessForPath('/diagram/projects')).toBe('diagram')
     expect(businessForPath('/intelligence')).toBe('intelligence')
     expect(businessForPath('/blog/posts/123')).toBe('blog')
+    expect(businessForPath('/open/projects/abc')).toBe('open')
     expect(businessForPath('/main/services')).toBe('main')
     expect(businessForPath('/tools/usage')).toBe('tools')
   })

@@ -83,6 +83,18 @@ export const products: ProductDefinition[] = [
     ],
   },
   {
+    id: 'open',
+    name: 'DigitalScope Open',
+    nameZh: '开源台',
+    icon: 'package-open',
+    tagline: '个人项目开源发布台',
+    routeBase: '/open',
+    landing: '/open/projects',
+    order: 25,
+    permissions: ['open.manage'],
+    nav: [{ label: '项目', to: '/open/projects' }],
+  },
+  {
     id: 'main',
     name: 'DigitalScopeLab Main',
     nameZh: '品牌总站',
