@@ -4,12 +4,32 @@ import { useRouter } from 'vue-router'
 
 import { ApiClientError } from '@digitalscopelab/api-client'
 import type { AdminOverviewData } from '@digitalscopelab/types'
+import {
+  Activity,
+  FolderKanban,
+  Globe,
+  PackageOpen,
+  PenLine,
+  Radar,
+  Shapes,
+  TrendingUp,
+  Users,
+  Workflow,
+  Wrench,
+  type LucideIcon,
+} from 'lucide-vue-next'
 
 import { getOverview, listAuditLogs } from '@/api/platform'
 import AdminLayout from '@/layouts/AdminLayout.vue'
+import DonutChart from '@/components/charts/DonutChart.vue'
 import { diagramTypeLabel } from '@/modules/diagram/labels'
+import { products } from '@/registry/products'
 
-/** 生态总览：用户/项目/图表/会话计数 + 图表分布 + 最近操作（系统状态在 /system/monitoring 与右侧栏） */
+/**
+ * 生态总览 v2（本地美化轮）：五类信息混排，避免同类大块堆叠——
+ * ① 指标砖（总量+今日增量） ② 环形分布（图表类型构成）
+ * ③ 今日新增纵列 ④ 最近操作活动流 ⑤ 产品模块快捷入口。
+ */
 
 interface AuditRow {
   id: string
@@ -51,21 +71,76 @@ async function load(): Promise<void> {
   }
 }
 
-/** 图表类型分布（真实 byType；纯 CSS 条形，无图表库依赖） */
-const typeRows = computed(() => {
-  const byType = overview.value?.diagrams.byType ?? []
-  const max = Math.max(1, ...byType.map((entry) => entry.count))
-  return byType
-    .slice()
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 7)
-    .map((entry) => ({
-      type: entry.type,
-      label: diagramTypeLabel(entry.type),
-      count: entry.count,
-      pct: Math.round((entry.count / max) * 100),
-    }))
-})
+/* ① 指标砖 */
+const stats = computed(() => [
+  {
+    key: 'users',
+    icon: Users,
+    label: '用户',
+    value: overview.value?.users.total ?? 0,
+    delta: overview.value?.users.createdToday ?? 0,
+    sub: `封禁 ${overview.value?.users.banned ?? 0}`,
+  },
+  {
+    key: 'projects',
+    icon: FolderKanban,
+    label: '项目',
+    value: overview.value?.projects.total ?? 0,
+    delta: overview.value?.projects.createdToday ?? 0,
+    sub: 'Diagram 云端项目',
+  },
+  {
+    key: 'diagrams',
+    icon: Shapes,
+    label: '图表',
+    value: overview.value?.diagrams.total ?? 0,
+    delta: overview.value?.diagrams.createdToday ?? 0,
+    sub: '十种图型累计',
+  },
+  {
+    key: 'sessions',
+    icon: Activity,
+    label: '活跃会话',
+    value: overview.value?.sessions.active ?? 0,
+    delta: null,
+    sub: '当前有效登录',
+  },
+])
+
+/* ② 环形分布数据 */
+const donutData = computed(() =>
+  (overview.value?.diagrams.byType ?? []).map((entry) => ({
+    label: diagramTypeLabel(entry.type),
+    value: entry.count,
+  })),
+)
+
+/* ③ 今日新增纵列 */
+const todayRows = computed(() => [
+  { label: '新用户', value: overview.value?.users.createdToday ?? 0 },
+  { label: '新项目', value: overview.value?.projects.createdToday ?? 0 },
+  { label: '新图表', value: overview.value?.diagrams.createdToday ?? 0 },
+])
+
+/* ⑤ 产品模块入口（registry 驱动；真实模块才出现） */
+const MODULE_ICONS: Record<string, LucideIcon> = {
+  workflow: Workflow,
+  radar: Radar,
+  'pen-line': PenLine,
+  globe: Globe,
+  wrench: Wrench,
+  'package-open': PackageOpen,
+}
+const modules = computed(() =>
+  products.map((product) => ({
+    id: product.id,
+    name: product.name,
+    nameZh: product.nameZh,
+    tagline: product.tagline,
+    landing: product.landing,
+    icon: MODULE_ICONS[product.icon] ?? Globe,
+  })),
+)
 
 const PRODUCT_LABEL: Record<string, string> = {
   platform: '平台',
@@ -74,6 +149,7 @@ const PRODUCT_LABEL: Record<string, string> = {
   main: 'Main',
   intelligence: 'Intel',
   tools: 'Tools',
+  open: 'Open',
 }
 
 function formatTime(iso: string): string {
@@ -94,49 +170,49 @@ onMounted(() => void load())
     <p v-else-if="loadError !== null" class="error">{{ loadError }}</p>
 
     <div v-else class="overview">
+      <!-- ① 指标砖 -->
       <div class="overview__grid">
-        <div class="overview__stat adm-rise-in" :style="{ '--i': 0 }">
-          <span class="overview__stat-label">用户</span>
-          <span class="overview__stat-value">{{ overview?.users.total }}</span>
-          <span class="overview__stat-sub">
-            今日 +{{ overview?.users.createdToday }} · 封禁 {{ overview?.users.banned }}
+        <div
+          v-for="(stat, index) in stats"
+          :key="stat.key"
+          class="overview__stat adm-rise-in"
+          :style="{ '--i': index }"
+        >
+          <span class="overview__stat-icon" aria-hidden="true">
+            <component :is="stat.icon" :size="17" :stroke-width="2" />
           </span>
-        </div>
-        <div class="overview__stat adm-rise-in" :style="{ '--i': 1 }">
-          <span class="overview__stat-label">项目</span>
-          <span class="overview__stat-value">{{ overview?.projects.total }}</span>
-          <span class="overview__stat-sub">今日 +{{ overview?.projects.createdToday }}</span>
-        </div>
-        <div class="overview__stat adm-rise-in" :style="{ '--i': 2 }">
-          <span class="overview__stat-label">图表</span>
-          <span class="overview__stat-value">{{ overview?.diagrams.total }}</span>
-          <span class="overview__stat-sub">今日 +{{ overview?.diagrams.createdToday }}</span>
-        </div>
-        <div class="overview__stat adm-rise-in" :style="{ '--i': 3 }">
-          <span class="overview__stat-label">活跃会话</span>
-          <span class="overview__stat-value">{{ overview?.sessions.active }}</span>
-          <span class="overview__stat-sub">当前有效登录</span>
+          <div class="overview__stat-body">
+            <span class="overview__stat-label">{{ stat.label }}</span>
+            <span class="overview__stat-value">{{ stat.value }}</span>
+            <span class="overview__stat-sub">
+              <span v-if="stat.delta !== null" class="overview__delta">
+                <TrendingUp :size="11" /> 今日 +{{ stat.delta }}
+              </span>
+              <span class="overview__stat-note">{{ stat.sub }}</span>
+            </span>
+          </div>
         </div>
       </div>
 
+      <!-- ②③④ 三类分析面板混排 -->
       <div class="overview__deck">
-        <!-- 图表类型分布（真实数据，纯 CSS 条形） -->
         <section class="overview__panel adm-rise-in" :style="{ '--i': 4 }">
           <p class="overview__panel-label">图表类型分布</p>
-          <ul v-if="typeRows.length > 0" class="overview__bars">
-            <li v-for="row in typeRows" :key="row.type" class="overview__bar-row">
-              <span class="overview__bar-name">{{ row.label }}</span>
-              <span class="overview__bar-track" aria-hidden="true">
-                <span class="overview__bar-fill" :style="{ width: `${row.pct}%` }" />
-              </span>
-              <span class="overview__bar-num">{{ row.count }}</span>
-            </li>
-          </ul>
-          <p v-else class="overview__empty">暂无图表数据</p>
+          <DonutChart :data="donutData" caption="图表总数" />
         </section>
 
-        <!-- 最近操作（真实审计日志） -->
         <section class="overview__panel adm-rise-in" :style="{ '--i': 5 }">
+          <p class="overview__panel-label">今日新增</p>
+          <ul class="overview__today">
+            <li v-for="row in todayRows" :key="row.label" class="overview__today-row">
+              <span class="overview__today-label">{{ row.label }}</span>
+              <span class="overview__today-value">+{{ row.value }}</span>
+            </li>
+          </ul>
+          <p class="overview__today-note">数据每日 0 点起算（服务器时区）</p>
+        </section>
+
+        <section class="overview__panel adm-rise-in" :style="{ '--i': 6 }">
           <p class="overview__panel-label">最近操作</p>
           <ul v-if="audits.length > 0" class="overview__audits">
             <li v-for="row in audits" :key="row.id" class="overview__audit">
@@ -153,6 +229,25 @@ onMounted(() => void load())
           <RouterLink class="overview__more" to="/audit">查看全部审计日志 →</RouterLink>
         </section>
       </div>
+
+      <!-- ⑤ 产品模块入口 -->
+      <section class="overview__panel adm-rise-in" :style="{ '--i': 7 }">
+        <p class="overview__panel-label">产品模块</p>
+        <div class="overview__modules">
+          <RouterLink
+            v-for="module in modules"
+            :key="module.id"
+            class="overview__module"
+            :to="module.landing"
+          >
+            <span class="overview__module-icon" aria-hidden="true">
+              <component :is="module.icon" :size="16" :stroke-width="2" />
+            </span>
+            <span class="overview__module-name">{{ module.nameZh }}</span>
+            <span class="overview__module-tagline">{{ module.tagline }}</span>
+          </RouterLink>
+        </div>
+      </section>
     </div>
   </AdminLayout>
 </template>
@@ -166,18 +261,23 @@ onMounted(() => void load())
 
 .error {
   padding: 14px;
-  border: 1px solid #fecdca;
-  background-color: #fef3f2;
-  color: #b42318;
+  border: 1px solid var(--adm-status-danger);
+  background-color: var(--adm-status-danger-bg);
+  color: var(--adm-status-danger);
   border-radius: var(--ds-radius-sm);
   font-size: 13px;
 }
 
+.overview {
+  display: grid;
+  gap: 16px;
+}
+
+/* ① 指标砖 */
 .overview__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 14px;
-  margin-bottom: 18px;
 }
 
 .overview__stat {
@@ -189,8 +289,8 @@ onMounted(() => void load())
   box-shadow: var(--adm-shadow-card, var(--ds-shadow-sm));
   padding: 16px 18px;
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: flex-start;
+  gap: 13px;
   transition:
     border-color 0.16s var(--adm-ease-out, ease),
     box-shadow 0.16s var(--adm-ease-out, ease),
@@ -198,7 +298,7 @@ onMounted(() => void load())
 }
 
 .overview__stat:hover {
-  border-color: rgb(36 86 230 / 35%);
+  border-color: color-mix(in srgb, var(--ds-color-primary) 38%, var(--ds-color-line));
   box-shadow: var(--adm-shadow-card-hover, var(--ds-shadow-md));
   transform: translateY(-2px);
 }
@@ -207,12 +307,30 @@ onMounted(() => void load())
   content: '';
   position: absolute;
   top: -34px;
-  left: -34px;
-  width: 84px;
-  height: 84px;
+  right: -34px;
+  width: 96px;
+  height: 96px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(36 86 230 / 8%), transparent 70%);
+  background: radial-gradient(circle, var(--ds-color-primary-soft), transparent 70%);
   pointer-events: none;
+}
+
+.overview__stat-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  color: var(--ds-color-primary);
+  background: var(--adm-status-info-bg);
+  border: 1px solid color-mix(in srgb, var(--ds-color-primary) 22%, transparent);
+}
+
+.overview__stat-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
 }
 
 .overview__stat-label {
@@ -224,29 +342,54 @@ onMounted(() => void load())
 }
 
 .overview__stat-value {
-  font-size: 28px;
+  font-size: 27px;
   font-weight: 750;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-  background: linear-gradient(120deg, var(--ds-color-text) 30%, #2456e6 90%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  line-height: 1.15;
+  color: var(--ds-color-text);
 }
 
 .overview__stat-sub {
-  font-size: 12px;
-  color: var(--ds-color-teal);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
 }
 
-/* 下排双面板 */
+.overview__delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  color: var(--adm-status-ok);
+  background: var(--adm-status-ok-bg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.overview__stat-note {
+  color: var(--ds-color-text-muted);
+}
+
+/* ②③④ 混排面板 */
 .overview__deck {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: 1.25fr 0.7fr 1.1fr;
   gap: 14px;
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1180px) {
+  .overview__deck {
+    grid-template-columns: 1fr 1fr;
+  }
+  .overview__deck .overview__panel:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
   .overview__deck {
     grid-template-columns: 1fr;
   }
@@ -258,10 +401,11 @@ onMounted(() => void load())
   background-color: var(--ds-color-surface);
   box-shadow: var(--adm-shadow-card, var(--ds-shadow-sm));
   padding: 16px 18px;
+  min-width: 0;
 }
 
 .overview__panel-label {
-  margin: 0 0 12px;
+  margin: 0 0 14px;
   font-size: 11px;
   font-weight: 650;
   letter-spacing: 0.1em;
@@ -269,50 +413,45 @@ onMounted(() => void load())
   color: var(--ds-color-text-muted);
 }
 
-.overview__bars {
+/* ③ 今日新增纵列 */
+.overview__today {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 10px;
 }
 
-.overview__bar-row {
-  display: grid;
-  grid-template-columns: 92px 1fr 36px;
-  align-items: center;
-  gap: 12px;
-  font-size: 12.5px;
+.overview__today-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 10px 2px;
+  border-top: 1px solid var(--ds-color-line);
 }
 
-.overview__bar-name {
+.overview__today-row:first-child {
+  border-top: none;
+}
+
+.overview__today-label {
+  font-size: 13px;
   color: var(--ds-color-text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.overview__bar-track {
-  height: 9px;
-  border-radius: 999px;
-  background-color: var(--ds-color-canvas);
-  overflow: hidden;
-}
-
-.overview__bar-fill {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #4d7cff, #7c5cff);
-  transition: width 0.5s var(--adm-ease-out, ease);
-}
-
-.overview__bar-num {
-  text-align: right;
+.overview__today-value {
+  font-size: 19px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+  color: var(--adm-status-ok);
+}
+
+.overview__today-note {
+  margin: 10px 0 0;
+  font-size: 11px;
   color: var(--ds-color-text-muted);
 }
 
+/* ④ 活动流 */
 .overview__audits {
   list-style: none;
   margin: 0;
@@ -325,7 +464,7 @@ onMounted(() => void load())
   grid-template-columns: 52px 1fr;
   grid-template-rows: auto auto;
   gap: 2px 10px;
-  padding: 9px 2px;
+  padding: 8px 2px;
   border-top: 1px solid var(--ds-color-line);
   font-size: 13px;
 }
@@ -341,10 +480,10 @@ onMounted(() => void load())
   font-size: 11px;
   font-weight: 650;
   color: var(--ds-color-primary);
-  border: 1px solid rgb(36 86 230 / 25%);
+  border: 1px solid color-mix(in srgb, var(--ds-color-primary) 30%, transparent);
   border-radius: 6px;
   padding: 2px 6px;
-  background: rgb(36 86 230 / 5%);
+  background: var(--adm-status-info-bg);
 }
 
 .overview__audit-action {
@@ -374,5 +513,61 @@ onMounted(() => void load())
 
 .overview__more:hover {
   color: var(--ds-color-primary-strong);
+}
+
+/* ⑤ 模块入口 */
+.overview__modules {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 11px;
+}
+
+.overview__module {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  gap: 2px 10px;
+  padding: 13px 14px;
+  border: 1px solid var(--ds-color-line);
+  border-radius: var(--ds-radius-md, 10px);
+  background: var(--adm-bg-raised, var(--ds-color-canvas));
+  text-decoration: none;
+  color: inherit;
+  transition:
+    border-color 0.16s var(--adm-ease-out, ease),
+    transform 0.16s var(--adm-ease-spring, ease),
+    box-shadow 0.16s var(--adm-ease-out, ease);
+}
+
+.overview__module:hover {
+  border-color: color-mix(in srgb, var(--ds-color-primary) 40%, var(--ds-color-line));
+  transform: translateY(-2px);
+  box-shadow: var(--adm-shadow-card, var(--ds-shadow-sm));
+}
+
+.overview__module-icon {
+  grid-row: span 2;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  color: var(--ds-color-primary);
+  background: var(--adm-status-info-bg);
+}
+
+.overview__module-name {
+  font-size: 13.5px;
+  font-weight: 650;
+}
+
+.overview__module-tagline {
+  font-size: 11.5px;
+  color: var(--ds-color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

@@ -941,10 +941,10 @@ onMounted(async () => {
 
 .oe__danger {
   padding: 8px 16px;
-  border: 1px solid #f0b1b1;
+  border: 1px solid color-mix(in srgb, var(--adm-status-danger) 45%, transparent);
   border-radius: 8px;
   background: transparent;
-  color: #b42318;
+  color: var(--adm-status-danger);
   font-size: 13.5px;
   cursor: pointer;
 }
@@ -1013,7 +1013,7 @@ onMounted(async () => {
 }
 
 .oe__link-btn--danger {
-  color: #b42318;
+  color: var(--adm-status-danger);
 }
 
 .oe__link-btn:disabled {
@@ -1079,9 +1079,10 @@ onMounted(async () => {
 }
 
 .oe__badge--published {
-  border-color: #7fc79f;
-  background: #eef9f2;
-  color: #1f7a4d;
+  border-color: color-mix(in srgb, var(--adm-status-ok) 45%, transparent);
+  background: var(--adm-status-ok-bg);
+  color: var(--adm-status-ok);
+  font-weight: 600;
 }
 
 .oe__badge--channel {
@@ -1104,20 +1105,20 @@ onMounted(async () => {
 
 .oe__flash {
   padding: 10px 12px;
-  border: 1px solid #a7d3b8;
+  border: 1px solid color-mix(in srgb, var(--adm-status-ok) 45%, transparent);
   border-radius: 8px;
-  background: #effaf3;
-  color: #1f7a4d;
+  background: var(--adm-status-ok-bg);
+  color: var(--adm-status-ok);
   font-size: 13px;
 }
 
 .oe__error {
   margin: 0;
   padding: 10px 12px;
-  border: 1px solid #f0b1b1;
+  border: 1px solid color-mix(in srgb, var(--adm-status-danger) 45%, transparent);
   border-radius: 8px;
-  background: #fef3f2;
-  color: #b42318;
+  background: var(--adm-status-danger-bg);
+  color: var(--adm-status-danger);
   font-size: 13px;
 }
 </style>

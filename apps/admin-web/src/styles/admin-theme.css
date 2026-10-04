@@ -13,6 +13,23 @@
   --adm-glow: rgb(36 86 230 / 12%);
   --adm-shadow-card: 0 1px 2px rgb(16 24 40 / 4%), 0 6px 20px -10px rgb(16 24 40 / 10%);
   --adm-shadow-card-hover: 0 2px 6px rgb(16 24 40 / 6%), 0 16px 36px -14px rgb(36 86 230 / 22%);
+  /* 语义状态/图表色板基线（深色值；两主题在下方整站主题段各自覆盖；
+   * 保证任何消费方在 token 未覆盖路径下也有定义） */
+  --adm-status-ok: #34d399;
+  --adm-status-ok-bg: rgb(52 211 153 / 13%);
+  --adm-status-warn: #fbbf24;
+  --adm-status-warn-bg: rgb(251 191 36 / 13%);
+  --adm-status-danger: #fb7185;
+  --adm-status-danger-bg: rgb(251 113 133 / 13%);
+  --adm-status-info: #5b8cff;
+  --adm-status-info-bg: rgb(91 140 255 / 14%);
+  --adm-chart-1: #5b8cff;
+  --adm-chart-2: #9d7bff;
+  --adm-chart-3: #2bbfa4;
+  --adm-chart-4: #f3b34d;
+  --adm-chart-5: #f472b6;
+  --adm-chart-6: #94a3b8;
+  --adm-track: rgb(127 137 170 / 18%);
 }
 
 /* ---------------- 页面内容入场（配合路由过渡） ---------------- */
@@ -215,13 +232,30 @@
   --adm-bg-raised: #1a2138;
   --adm-text-primary: #e8ecf4;
   --adm-text-secondary: #a3adc2;
-  --adm-text-muted: #6b7590;
+  --adm-text-muted: #99a3bf;
   --adm-border: rgb(255 255 255 / 10%);
   --adm-brand: #5b8cff;
   --adm-brand-strong: #7aa8ff;
   --adm-accent-success: #34d399;
   --adm-accent-warn: #fbbf24;
   --adm-accent-danger: #fb7185;
+  /* 对比度修复（本地美化轮）：muted 6b7590→99a3bf（surface 上 3.76→6.86） */
+  --ds-color-text-muted: #99a3bf;
+  --adm-status-ok: #34d399;
+  --adm-status-ok-bg: rgb(52 211 153 / 13%);
+  --adm-status-warn: #fbbf24;
+  --adm-status-warn-bg: rgb(251 191 36 / 13%);
+  --adm-status-danger: #fb7185;
+  --adm-status-danger-bg: rgb(251 113 133 / 13%);
+  --adm-status-info: #5b8cff;
+  --adm-status-info-bg: rgb(91 140 255 / 14%);
+  --adm-chart-1: #5b8cff;
+  --adm-chart-2: #9d7bff;
+  --adm-chart-3: #2bbfa4;
+  --adm-chart-4: #f3b34d;
+  --adm-chart-5: #f472b6;
+  --adm-chart-6: #94a3b8;
+  --adm-track: rgb(127 137 170 / 20%);
 }
 
 /* 浅色主题 */
@@ -231,13 +265,33 @@
   --adm-bg-raised: #eef0f6;
   --adm-text-primary: #1a2035;
   --adm-text-secondary: #4e5a75;
-  --adm-text-muted: #8a93a8;
+  --adm-text-muted: #66718c;
   --adm-border: rgb(20 30 60 / 10%);
   --adm-brand: #3b6fe0;
   --adm-brand-strong: #2a5bd0;
   --adm-accent-success: #059669;
   --adm-accent-warn: #d97706;
   --adm-accent-danger: #dc2626;
+  /* 对比度修复（本地美化轮）：ds muted 8a94a8→66718c（白面上 3.05→4.88，
+   * canvas 上 2.85→4.55）；teal/amber 同步加深到正文可用对比度 */
+  --ds-color-text-muted: #66718c;
+  --ds-color-teal: #0c7f6f;
+  --ds-color-amber: #92610c;
+  --adm-status-ok: #0e7a5f;
+  --adm-status-ok-bg: #e6f5f0;
+  --adm-status-warn: #92610c;
+  --adm-status-warn-bg: #faf0dc;
+  --adm-status-danger: #b42318;
+  --adm-status-danger-bg: #fef3f2;
+  --adm-status-info: #2456e6;
+  --adm-status-info-bg: #e9effd;
+  --adm-chart-1: #3b6fe0;
+  --adm-chart-2: #7c5cff;
+  --adm-chart-3: #0e9f8a;
+  --adm-chart-4: #d97706;
+  --adm-chart-5: #db2777;
+  --adm-chart-6: #64748b;
+  --adm-track: rgb(20 30 60 / 10%);
 }
 
 /* 浅色模式下侧栏配色覆盖（侧栏是深色设计——浅色模式改为浅底深字 */
@@ -365,7 +419,7 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
-  color: rgb(255 255 255 / 40%);
+  color: rgb(255 255 255 / 58%);
 }
 
 .bizmenu__option {
@@ -416,7 +470,7 @@
 
 .bizmenu__option-tagline {
   font-size: 11.5px;
-  color: rgb(255 255 255 / 42%);
+  color: rgb(255 255 255 / 62%);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -436,7 +490,7 @@
   margin: 7px 2px 0;
   padding: 0 8px;
   font-size: 11.5px;
-  color: rgb(255 255 255 / 38%);
+  color: rgb(255 255 255 / 58%);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -480,7 +534,7 @@
 }
 
 :root[data-admin-theme='light'] .bizmenu__chevron {
-  color: #8a93a8;
+  color: #5d6a85;
 }
 
 :root[data-admin-theme='light'] .bizmenu__chevron--open {
@@ -496,7 +550,7 @@
 }
 
 :root[data-admin-theme='light'] .bizmenu__panel-title {
-  color: #8a93a8;
+  color: #5d6a85;
 }
 
 :root[data-admin-theme='light'] .bizmenu__option:hover,
@@ -521,7 +575,7 @@
 }
 
 :root[data-admin-theme='light'] .bizmenu__option-tagline {
-  color: #8a93a8;
+  color: #5d6a85;
 }
 
 :root[data-admin-theme='light'] .bizmenu__option-check {
@@ -529,7 +583,7 @@
 }
 
 :root[data-admin-theme='light'] .bizmenu__hint {
-  color: #8a93a8;
+  color: #5d6a85;
 }
 
 :root[data-admin-theme='light'] .admin__nav-item {
@@ -547,7 +601,7 @@
 }
 
 :root[data-admin-theme='light'] .admin__nav-title {
-  color: #8a93a8;
+  color: #5d6a85;
 }
 
 :root[data-admin-theme='light'] .admin__sidebar-foot {
@@ -627,7 +681,9 @@
   color: var(--ds-color-text);
 }
 
-/* 深色：ds token 深靛蓝系（与 --adm 深色值同一坐标系） */
+/* 深色：ds token 深靛蓝系（与 --adm 深色值同一坐标系）。
+ * 本层为 ds token 的权威终点层——muted 对比度修复值必须与上方
+ * --adm 段一致（#99a3bf，surface 上 6.86:1），两处同步维护。 */
 :root[data-admin-theme='dark'] .admin {
   color-scheme: dark;
   --ds-color-primary: #5b8cff;
@@ -639,7 +695,7 @@
   --ds-color-amber-soft: rgba(226, 163, 60, 0.14);
   --ds-color-text: #e8ecf4;
   --ds-color-text-secondary: #a3adc2;
-  --ds-color-text-muted: #6b7590;
+  --ds-color-text-muted: #99a3bf;
   --ds-color-surface: #141a2e;
   --ds-color-canvas: #0e1220;
   --ds-color-line: #232c44;
@@ -773,7 +829,7 @@
 }
 
 :root[data-admin-theme='light'] .admin__sidebar-foot code {
-  color: #8a93a8;
+  color: #5d6a85;
 }
 
 /* 整站画布：body 背景随主题翻转（ui 包 base.css 的 body 背景取 :root 级

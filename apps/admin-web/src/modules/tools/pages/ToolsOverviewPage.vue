@@ -4,10 +4,13 @@ import { computed, onMounted, ref } from 'vue'
 import { ApiClientError } from '@digitalscopelab/api-client'
 
 import AdminLayout from '@/layouts/AdminLayout.vue'
+import BarList from '@/components/charts/BarList.vue'
+import TrendBars from '@/components/charts/TrendBars.vue'
 import { getToolsAnalytics, toolLabel, type ToolsAnalyticsOverview } from '@/api/tools'
 
 /**
  * Tools 运营总览（Round-2 §11/§15）：估算日活访客 / PV / 404 / Top 工具。
+ * 本地美化轮：迷你柱与 Top 榜接入共享图表组件（主题感知、深浅两套可用）。
  * 数据源诚实标记：LOCAL_SAMPLE=本地样例日志聚合，非线上数据；
  * 隐私契约见 ADMIN_DATA_VISIBILITY_CONTRACT.md（无输入内容、无第三方分析）。
  */
@@ -30,19 +33,20 @@ async function load(): Promise<void> {
 
 const isLocalSample = computed(() => overview.value?.dataSource === 'LOCAL_SAMPLE')
 
-/** 30 天迷你柱状：以最大 PV 为刻度，纯 CSS 呈现（无图表依赖） */
-const trendBars = computed(() => {
-  const days = overview.value?.trend30d ?? []
-  const max = Math.max(1, ...days.map((day) => day.pageViews))
-  return days.map((day) => ({
-    date: day.date.slice(5),
-    height: Math.round((day.pageViews / max) * 100),
-    pageViews: day.pageViews,
-  }))
-})
+/** 30 天迷你柱（TrendBars 消费：末位高亮） */
+const trendPoints = computed(() =>
+  (overview.value?.trend30d ?? []).map((day) => ({
+    label: day.date.slice(8) === '01' ? day.date.slice(5) : '',
+    value: day.pageViews,
+  })),
+)
 
-const maxTopViews = computed(() =>
-  Math.max(1, ...(overview.value?.topTools ?? []).map((tool) => tool.pageViews)),
+/** Top 工具榜（BarList 消费） */
+const topTools = computed(() =>
+  (overview.value?.topTools ?? []).map((tool) => ({
+    label: toolLabel(tool.toolSlug),
+    value: tool.pageViews,
+  })),
 )
 
 onMounted(() => void load())
@@ -65,63 +69,38 @@ onMounted(() => void load())
           <template v-else>数据源：部署侧访问日志（LIVE）。</template>
         </div>
 
-        <div class="ta__cards">
-          <div class="ta__card">
-            <p class="ta__card-label">今日估算日活访客</p>
-            <p class="ta__card-value">{{ overview.today?.estimatedVisitors ?? '—' }}</p>
-            <p class="ta__card-sub">{{ overview.today?.date ?? '无数据' }}</p>
-          </div>
-          <div class="ta__card">
-            <p class="ta__card-label">昨日估算日活访客</p>
-            <p class="ta__card-value">{{ overview.yesterday?.estimatedVisitors ?? '—' }}</p>
-            <p class="ta__card-sub">{{ overview.yesterday?.date ?? '无数据' }}</p>
-          </div>
-          <div class="ta__card">
-            <p class="ta__card-label">今日浏览量（PV）</p>
-            <p class="ta__card-value">{{ overview.today?.pageViews ?? '—' }}</p>
-            <p class="ta__card-sub">含首页与工具页</p>
-          </div>
-          <div class="ta__card">
-            <p class="ta__card-label">30 天 404</p>
-            <p class="ta__card-value">{{ overview.notFound30d }}</p>
-            <p class="ta__card-sub">未匹配页面访问</p>
-          </div>
+        <!-- 紧凑统计条（美化轮：四张同构卡 → 一行指标） -->
+        <div class="ta__strip">
+          <span class="ta__strip-item">
+            <b>{{ overview.today?.estimatedVisitors ?? '—' }}</b> 今日日活
+            <small>{{ overview.today?.date ?? '无数据' }}</small>
+          </span>
+          <span class="ta__strip-sep" aria-hidden="true" />
+          <span class="ta__strip-item">
+            <b>{{ overview.yesterday?.estimatedVisitors ?? '—' }}</b> 昨日日活
+            <small>{{ overview.yesterday?.date ?? '无数据' }}</small>
+          </span>
+          <span class="ta__strip-sep" aria-hidden="true" />
+          <span class="ta__strip-item">
+            <b>{{ overview.today?.pageViews ?? '—' }}</b> 今日 PV
+            <small>含首页与工具页</small>
+          </span>
+          <span class="ta__strip-sep" aria-hidden="true" />
+          <span class="ta__strip-item">
+            <b>{{ overview.notFound30d }}</b> 30 天 404
+            <small>未匹配页面访问</small>
+          </span>
         </div>
 
         <section class="ta__section">
           <p class="ta__label">top tools · 30d</p>
-          <ul v-if="overview.topTools.length > 0" class="ta__top">
-            <li v-for="tool in overview.topTools" :key="tool.toolSlug" class="ta__top-row">
-              <span class="ta__top-name">{{ toolLabel(tool.toolSlug) }}</span>
-              <span class="ta__top-bar" aria-hidden="true">
-                <span
-                  class="ta__top-fill"
-                  :style="{ width: `${Math.round((tool.pageViews / maxTopViews) * 100)}%` }"
-                />
-              </span>
-              <span class="ta__top-num">{{ tool.pageViews }} · {{ tool.share }}%</span>
-            </li>
-          </ul>
+          <BarList v-if="topTools.length > 0" :data="topTools" unit="PV" />
           <p v-else class="ta__empty">暂无工具访问数据</p>
         </section>
 
         <section class="ta__section">
           <p class="ta__label">page views · 30d</p>
-          <div
-            v-if="trendBars.length > 0"
-            class="ta__trend"
-            role="img"
-            aria-label="30 天浏览量趋势"
-          >
-            <div
-              v-for="bar in trendBars"
-              :key="bar.date"
-              class="ta__trend-col"
-              :title="`${bar.date} · ${bar.pageViews} PV`"
-            >
-              <span class="ta__trend-bar" :style="{ height: `${Math.max(bar.height, 2)}%` }" />
-            </div>
-          </div>
+          <TrendBars v-if="trendPoints.length > 0" :points="trendPoints" :height="110" />
           <p v-else class="ta__empty">暂无趋势数据</p>
         </section>
 
@@ -157,40 +136,47 @@ onMounted(() => void load())
 }
 
 .ta__banner--sample {
-  border-color: #f0c36d;
-  background: #fdf6e7;
+  border-color: color-mix(in srgb, var(--adm-status-warn) 45%, transparent);
+  background: var(--adm-status-warn-bg);
+  color: var(--adm-status-warn);
 }
 
-.ta__cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 12px;
-}
-
-.ta__card {
+/* 紧凑统计条（美化轮：替代四张同构卡片） */
+.ta__strip {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 13px 18px;
   border: 1px solid var(--ds-color-line);
   border-radius: 10px;
   background: var(--ds-color-surface);
-  padding: 14px 16px;
+  flex-wrap: wrap;
 }
 
-.ta__card-label {
-  margin: 0 0 6px;
+.ta__strip-item {
+  display: grid;
+  gap: 1px;
   font-size: 12px;
   color: var(--ds-color-text-muted);
 }
 
-.ta__card-value {
-  margin: 0;
-  font-size: 26px;
-  font-weight: 650;
+.ta__strip-item b {
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: var(--ds-color-text);
   font-variant-numeric: tabular-nums;
+  line-height: 1.1;
 }
 
-.ta__card-sub {
-  margin: 4px 0 0;
-  font-size: 11.5px;
-  color: var(--ds-color-text-muted);
+.ta__strip-item small {
+  font-size: 11px;
+}
+
+.ta__strip-sep {
+  width: 1px;
+  height: 30px;
+  background: var(--ds-color-line);
 }
 
 .ta__section {
@@ -207,68 +193,6 @@ onMounted(() => void load())
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ds-color-text-muted);
-}
-
-.ta__top {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-
-.ta__top-row {
-  display: grid;
-  grid-template-columns: 130px 1fr auto;
-  align-items: center;
-  gap: 12px;
-  font-size: 13px;
-}
-
-.ta__top-name {
-  color: var(--ds-color-text-secondary);
-}
-
-.ta__top-bar {
-  height: 8px;
-  border-radius: 4px;
-  background: var(--ds-color-canvas, #f4f6f8);
-  overflow: hidden;
-}
-
-.ta__top-fill {
-  display: block;
-  height: 100%;
-  border-radius: 4px;
-  background: var(--ds-color-primary, #2456e6);
-}
-
-.ta__top-num {
-  font-variant-numeric: tabular-nums;
-  font-size: 12.5px;
-  color: var(--ds-color-text-secondary);
-}
-
-.ta__trend {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 96px;
-}
-
-.ta__trend-col {
-  flex: 1;
-  display: flex;
-  align-items: flex-end;
-  height: 100%;
-}
-
-.ta__trend-bar {
-  display: block;
-  width: 100%;
-  border-radius: 2px 2px 0 0;
-  background: var(--ds-color-primary, #2456e6);
-  opacity: 0.75;
 }
 
 .ta__method-text {

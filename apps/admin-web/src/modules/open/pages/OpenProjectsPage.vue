@@ -5,6 +5,8 @@ import { useRouter } from 'vue-router'
 import { ApiClientError } from '@digitalscopelab/api-client'
 
 import AdminLayout from '@/layouts/AdminLayout.vue'
+import BarList from '@/components/charts/BarList.vue'
+import DonutChart from '@/components/charts/DonutChart.vue'
 import {
   createOpenProject,
   getOpenOverview,
@@ -14,9 +16,9 @@ import {
 } from '@/api/open'
 
 /**
- * Open 开源台 · 项目列表（ADR-030）：
- * 顶部聚合统计 + 项目表（状态/版本/下载量）+ 新建项目（最小表单：名称/slug/双语标语，
- * 建为 DRAFT 后进入编辑页补介绍、源码与发行包）。
+ * Open 开源台 · 项目列表 v2（本地美化轮）：
+ * 顶部一行紧凑统计条 + 主体双栏（左项目表 / 右状态环形 + 下载 Top 榜）——
+ * 三类信息（指标/构成/排名）混排，不再四张同构卡片铺满一行。
  */
 
 const router = useRouter()
@@ -105,6 +107,21 @@ function formatDate(value: string): string {
   return value.slice(0, 10)
 }
 
+/* 右栏：状态构成 */
+const statusData = computed(() => [
+  { label: '已上架', value: overview.value?.projects.published ?? 0 },
+  { label: '草稿', value: overview.value?.projects.draft ?? 0 },
+])
+
+/* 右栏：下载 Top 5 */
+const downloadTop = computed(() =>
+  [...projects.value]
+    .filter((project) => project.totalDownloads > 0)
+    .sort((a, b) => b.totalDownloads - a.totalDownloads)
+    .slice(0, 5)
+    .map((project) => ({ label: project.name, value: project.totalDownloads })),
+)
+
 const emptyHint = computed(
   () => '还没有开源项目——点击「新建项目」，三分钟发布第一个：介绍 + 源码 + 安装包。',
 )
@@ -121,36 +138,35 @@ onMounted(() => void load())
       <div v-if="loading" class="op__empty">加载中…</div>
 
       <template v-else>
-        <div v-if="overview !== null" class="op__cards">
-          <div class="op__card">
-            <p class="op__card-label">项目</p>
-            <p class="op__card-value">{{ overview.projects.total }}</p>
-            <p class="op__card-sub">
-              已上架 {{ overview.projects.published }} · 草稿 {{ overview.projects.draft }}
-            </p>
-          </div>
-          <div class="op__card">
-            <p class="op__card-label">版本</p>
-            <p class="op__card-value">{{ overview.releases.total }}</p>
-            <p class="op__card-sub">已上架 {{ overview.releases.published }}</p>
-          </div>
-          <div class="op__card">
-            <p class="op__card-label">发行包</p>
-            <p class="op__card-value">{{ overview.artifacts.total }}</p>
-            <p class="op__card-sub">共 {{ formatBytes(overview.artifacts.totalBytes) }}</p>
-          </div>
-          <div class="op__card">
-            <p class="op__card-label">累计下载</p>
-            <p class="op__card-value">{{ overview.artifacts.totalDownloads }}</p>
-            <p class="op__card-sub">全部项目合计</p>
-          </div>
+        <!-- 紧凑统计条：一行五指标，不再四卡铺满 -->
+        <div class="op__strip adm-rise-in">
+          <span class="op__strip-item">
+            <b>{{ overview?.projects.total ?? 0 }}</b> 项目
+            <small
+              >上架 {{ overview?.projects.published ?? 0 }} · 草稿
+              {{ overview?.projects.draft ?? 0 }}</small
+            >
+          </span>
+          <span class="op__strip-sep" aria-hidden="true" />
+          <span class="op__strip-item">
+            <b>{{ overview?.releases.total ?? 0 }}</b> 版本
+            <small>已上架 {{ overview?.releases.published ?? 0 }}</small>
+          </span>
+          <span class="op__strip-sep" aria-hidden="true" />
+          <span class="op__strip-item">
+            <b>{{ overview?.artifacts.total ?? 0 }}</b> 发行包
+            <small>{{ formatBytes(overview?.artifacts.totalBytes ?? 0) }}</small>
+          </span>
+          <span class="op__strip-sep" aria-hidden="true" />
+          <span class="op__strip-item">
+            <b>{{ overview?.artifacts.totalDownloads ?? 0 }}</b> 累计下载
+          </span>
+          <span class="op__strip-actions">
+            <button class="op__primary" type="button" @click="showCreate = true">新建项目</button>
+          </span>
         </div>
 
-        <div class="op__toolbar">
-          <button class="op__primary" type="button" @click="showCreate = true">新建项目</button>
-        </div>
-
-        <div v-if="showCreate" class="op__create">
+        <div v-if="showCreate" class="op__create adm-rise-in">
           <p class="op__section-label">新建项目（创建后进入编辑页补充完整内容）</p>
           <div class="op__form-grid">
             <label class="op__field">
@@ -199,42 +215,68 @@ onMounted(() => void load())
           </div>
         </div>
 
-        <table v-if="projects.length > 0" class="op__table">
-          <thead>
-            <tr>
-              <th>项目</th>
-              <th>状态</th>
-              <th>最新版本</th>
-              <th>发行包</th>
-              <th>下载</th>
-              <th>更新于</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="project in projects" :key="project.id">
-              <td>
-                <RouterLink class="op__link" :to="`/open/projects/${project.id}`">
-                  {{ project.name }}
-                </RouterLink>
-                <span class="op__muted"> / {{ project.slug }}</span>
-              </td>
-              <td>
-                <span class="op__badge" :class="`op__badge--${project.status.toLowerCase()}`">
-                  {{ statusLabel(project.status) }}
-                </span>
-              </td>
-              <td class="op__num">{{ project.latestVersion ?? '—' }}</td>
-              <td class="op__num">{{ project.artifactCount }}</td>
-              <td class="op__num">{{ project.totalDownloads }}</td>
-              <td class="op__muted">{{ formatDate(project.updatedAt) }}</td>
-              <td>
-                <RouterLink class="op__link" :to="`/open/projects/${project.id}`">编辑</RouterLink>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <p v-else class="op__empty">{{ emptyHint }}</p>
+        <!-- 主体双栏：左项目表 / 右状态环形 + 下载榜 -->
+        <div class="op__main">
+          <section class="op__panel adm-rise-in">
+            <p class="op__section-label">全部项目</p>
+            <table v-if="projects.length > 0" class="op__table">
+              <thead>
+                <tr>
+                  <th>项目</th>
+                  <th>状态</th>
+                  <th>最新版本</th>
+                  <th>发行包</th>
+                  <th>下载</th>
+                  <th>更新于</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="project in projects" :key="project.id">
+                  <td>
+                    <RouterLink class="op__link" :to="`/open/projects/${project.id}`">
+                      {{ project.name }}
+                    </RouterLink>
+                    <span class="op__muted"> / {{ project.slug }}</span>
+                  </td>
+                  <td>
+                    <span
+                      class="op__badge"
+                      :class="{
+                        'op__badge--published': project.status === 'PUBLISHED',
+                        'op__badge--archived': project.status === 'ARCHIVED',
+                      }"
+                    >
+                      {{ statusLabel(project.status) }}
+                    </span>
+                  </td>
+                  <td class="op__num">{{ project.latestVersion ?? '—' }}</td>
+                  <td class="op__num">{{ project.artifactCount }}</td>
+                  <td class="op__num">{{ project.totalDownloads }}</td>
+                  <td class="op__muted">{{ formatDate(project.updatedAt) }}</td>
+                  <td>
+                    <RouterLink class="op__link" :to="`/open/projects/${project.id}`"
+                      >编辑</RouterLink
+                    >
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <p v-else class="op__empty">{{ emptyHint }}</p>
+          </section>
+
+          <aside class="op__side">
+            <section class="op__panel adm-rise-in">
+              <p class="op__section-label">项目状态构成</p>
+              <DonutChart :data="statusData" caption="项目总数" :max-segments="2" />
+            </section>
+            <section class="op__panel adm-rise-in">
+              <p class="op__section-label">下载排行</p>
+              <BarList v-if="downloadTop.length > 0" :data="downloadTop" unit="次" />
+              <p v-else class="op__empty">尚无下载记录</p>
+            </section>
+          </aside>
+        </div>
       </template>
     </div>
   </AdminLayout>
@@ -243,52 +285,58 @@ onMounted(() => void load())
 <style scoped>
 .op {
   display: grid;
-  gap: 18px;
+  gap: 16px;
   font-size: 14px;
 }
 
-.op__cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 12px;
-}
-
-.op__card {
+/* 统计条 */
+.op__strip {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 13px 18px;
   border: 1px solid var(--ds-color-line);
-  border-radius: 10px;
-  background: var(--ds-color-surface);
-  padding: 14px 16px;
+  border-radius: var(--ds-radius-lg);
+  background-color: var(--ds-color-surface);
+  box-shadow: var(--adm-shadow-card, var(--ds-shadow-sm));
+  flex-wrap: wrap;
 }
 
-.op__card-label {
-  margin: 0 0 6px;
+.op__strip-item {
+  display: grid;
+  gap: 1px;
   font-size: 12px;
   color: var(--ds-color-text-muted);
 }
 
-.op__card-value {
-  margin: 0;
-  font-size: 26px;
-  font-weight: 650;
+.op__strip-item b {
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: var(--ds-color-text);
   font-variant-numeric: tabular-nums;
+  line-height: 1.1;
 }
 
-.op__card-sub {
-  margin: 4px 0 0;
-  font-size: 11.5px;
-  color: var(--ds-color-text-muted);
+.op__strip-item small {
+  font-size: 11px;
 }
 
-.op__toolbar {
-  display: flex;
-  justify-content: flex-end;
+.op__strip-sep {
+  width: 1px;
+  height: 30px;
+  background: var(--ds-color-line);
+}
+
+.op__strip-actions {
+  margin-left: auto;
 }
 
 .op__primary {
   padding: 8px 16px;
   border: none;
   border-radius: 8px;
-  background: var(--ds-color-primary, #2456e6);
+  background: var(--ds-color-primary);
   color: #fff;
   font-size: 13.5px;
   cursor: pointer;
@@ -310,19 +358,19 @@ onMounted(() => void load())
 }
 
 .op__create {
-  border: 1px solid var(--ds-color-line);
-  border-radius: 10px;
-  background: var(--ds-color-surface);
+  border: 1px dashed var(--ds-color-line);
+  border-radius: var(--ds-radius-lg);
+  background-color: var(--ds-color-surface);
   padding: 16px;
   display: grid;
   gap: 14px;
 }
 
 .op__section-label {
-  margin: 0;
+  margin: 0 0 12px;
   font-size: 11px;
-  font-weight: 550;
-  letter-spacing: 0.12em;
+  font-weight: 650;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ds-color-text-muted);
 }
@@ -346,9 +394,9 @@ onMounted(() => void load())
   padding: 8px 10px;
   border: 1px solid var(--ds-color-line);
   border-radius: 8px;
-  background: var(--ds-color-canvas, #fff);
+  background: var(--adm-bg-canvas, var(--ds-color-canvas));
   font-size: 13.5px;
-  color: inherit;
+  color: var(--ds-color-text);
 }
 
 .op__form-actions {
@@ -356,28 +404,52 @@ onMounted(() => void load())
   gap: 10px;
 }
 
+/* 主体双栏 */
+.op__main {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 1080px) {
+  .op__main {
+    grid-template-columns: 1fr;
+  }
+}
+
+.op__side {
+  display: grid;
+  gap: 14px;
+}
+
+.op__panel {
+  border: 1px solid var(--ds-color-line);
+  border-radius: var(--ds-radius-lg);
+  background-color: var(--ds-color-surface);
+  box-shadow: var(--adm-shadow-card, var(--ds-shadow-sm));
+  padding: 16px 18px;
+  min-width: 0;
+}
+
 .op__table {
   width: 100%;
   border-collapse: collapse;
-  border: 1px solid var(--ds-color-line);
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--ds-color-surface);
   font-size: 13.5px;
 }
 
 .op__table th {
   text-align: left;
-  padding: 10px 14px;
-  font-size: 11.5px;
-  font-weight: 550;
+  padding: 9px 12px;
+  font-size: 11px;
+  font-weight: 650;
   letter-spacing: 0.06em;
   color: var(--ds-color-text-muted);
   border-bottom: 1px solid var(--ds-color-line);
 }
 
 .op__table td {
-  padding: 10px 14px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--ds-color-line);
 }
 
@@ -386,7 +458,7 @@ onMounted(() => void load())
 }
 
 .op__link {
-  color: var(--ds-color-primary, #2456e6);
+  color: var(--ds-color-primary);
   text-decoration: none;
 }
 
@@ -408,15 +480,14 @@ onMounted(() => void load())
 }
 
 .op__badge--published {
-  border-color: #7fc79f;
-  background: #eef9f2;
-  color: #1f7a4d;
+  border-color: color-mix(in srgb, var(--adm-status-ok) 45%, transparent);
+  background: var(--adm-status-ok-bg);
+  color: var(--adm-status-ok);
+  font-weight: 600;
 }
 
 .op__badge--archived {
-  border-color: #d8d8d8;
-  background: #f4f4f4;
-  color: #888;
+  color: var(--ds-color-text-muted);
 }
 
 .op__empty {
@@ -428,10 +499,10 @@ onMounted(() => void load())
 .op__error {
   margin: 0;
   padding: 10px 12px;
-  border: 1px solid #f0b1b1;
+  border: 1px solid color-mix(in srgb, var(--adm-status-danger) 40%, transparent);
   border-radius: 8px;
-  background: #fef3f2;
-  color: #b42318;
+  background: var(--adm-status-danger-bg);
+  color: var(--adm-status-danger);
   font-size: 13px;
 }
 </style>
