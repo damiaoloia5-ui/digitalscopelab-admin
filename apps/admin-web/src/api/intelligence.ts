@@ -52,3 +52,61 @@ export function publishIntelBrief(date: string): Promise<Record<string, unknown>
 export function unpublishIntelBrief(date: string): Promise<Record<string, unknown>> {
   return api.post<Record<string, unknown>>(`/api/v1/admin/intelligence/briefs/${date}/unpublish`)
 }
+
+/* ---------------- Sources CRUD（V0.14 #4：sources 结束 seed-only） ---------------- */
+
+export type IntelSourceType = 'RSS' | 'API' | 'MANUAL'
+export type IntelSourceTier = 'T1' | 'T2' | 'T3'
+
+export interface IntelSource {
+  id: number
+  code: string
+  name: string
+  homeUrl: string
+  feedUrl: string | null
+  type: IntelSourceType
+  tier: IntelSourceTier
+  language: string
+  defaultCategoryId: number | null
+  reliabilityScore: number | null
+  isActive: boolean
+  lastFetchedAt: string | null
+  lastStatus: string | null
+  consecutiveFailures: number
+  lastError: string | null
+  articleCount: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface IntelSourceInput {
+  code?: string
+  name: string
+  homeUrl: string
+  feedUrl?: string | null
+  type: IntelSourceType
+  tier: IntelSourceTier
+  language: string
+  defaultCategoryId?: number | null
+  reliabilityScore?: number | null
+  isActive?: boolean
+}
+
+export function listIntelSources(): Promise<IntelSource[]> {
+  return api.get<IntelSource[]>('/api/v1/admin/intelligence/sources')
+}
+
+export function createIntelSource(input: IntelSourceInput): Promise<IntelSource> {
+  return api.post<IntelSource>('/api/v1/admin/intelligence/sources', input)
+}
+
+export function updateIntelSource(
+  id: number,
+  patch: Partial<IntelSourceInput>,
+): Promise<IntelSource> {
+  return api.patch<IntelSource>(`/api/v1/admin/intelligence/sources/${id}`, patch)
+}
+
+export function deleteIntelSource(id: number): Promise<Record<string, unknown>> {
+  return api.delete<Record<string, unknown>>(`/api/v1/admin/intelligence/sources/${id}`)
+}

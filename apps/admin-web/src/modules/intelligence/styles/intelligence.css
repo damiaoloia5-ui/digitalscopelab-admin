@@ -299,6 +299,77 @@
   font-size: 13px;
 }
 
+/* ---------------- 源管理（V0.14 #4：CRUD 表单 + 操作列） ---------------- */
+
+.intel__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.intel__section-head .intel__label {
+  margin: 0;
+}
+
+.intel__source-form {
+  margin: 12px 0 16px;
+  padding: 14px;
+  border: 1px solid var(--in-line);
+  border-radius: 10px;
+  background: var(--in-card-bg, transparent);
+}
+
+.intel__source-form-title {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  font-weight: 650;
+}
+
+.intel__form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px 14px;
+}
+
+.intel__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--in-text-secondary);
+}
+
+.intel__field input,
+.intel__field select {
+  padding: 6px 10px;
+  border: 1px solid var(--in-line);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+}
+
+.intel__field--check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding-top: 20px;
+}
+
+.intel__form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.intel__source-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 /* ---------------- 源健康表（§8：双主题变量化，深色 AA） ---------------- */
 
 .intel__health {
