@@ -29,13 +29,35 @@ export const useAdminUserStore = defineStore('admin-user', () => {
    * 服务端契约：POST /api/v1/auth/username/login（argon2id + LoginGuard +
    * 会话轮换）。scope='admin'：服务端强制 ADMIN 角色——普通用户账号
    * 仅可登录前台，后台门口即拒绝（403 该账号不是管理员）。
+   * AUTH-V2 A2/A5：连续失败 ≥3 次须附带图形验证码；绑邮箱管理员的陌生设备
+   * 登录会收到 401 deviceChallenge（details.deviceChallenge/maskedEmail），
+   * 由页面切换到设备验证步骤（verifyDeviceLogin）。
    */
-  async function loginByPassword(username: string, password: string): Promise<void> {
-    const data = await api.post<AuthSessionData>('/api/v1/auth/username/login', {
-      username,
-      password,
-      scope: 'admin',
-    })
+  async function loginByPassword(
+    username: string,
+    password: string,
+    captcha?: { id?: string; answer?: string },
+  ): Promise<void> {
+    const body: Record<string, unknown> = { username, password, scope: 'admin' }
+    if (captcha?.id !== undefined && captcha?.answer !== undefined && captcha.answer.length > 0) {
+      body.captcha = { id: captcha.id, answer: captcha.answer }
+    }
+    const data = await api.post<AuthSessionData>('/api/v1/auth/username/login', body)
+    user.value = data.user
+  }
+
+  /** AUTH-V2 A5：陌生设备二次验证完成（复核密码 + DEVICE 用途邮箱码 → 会话 + 受信设备） */
+  async function verifyDeviceLogin(
+    username: string,
+    password: string,
+    code: string,
+    captcha?: { id?: string; answer?: string },
+  ): Promise<void> {
+    const body: Record<string, unknown> = { username, password, code }
+    if (captcha?.id !== undefined && captcha?.answer !== undefined && captcha.answer.length > 0) {
+      body.captcha = { id: captcha.id, answer: captcha.answer }
+    }
+    const data = await api.post<AuthSessionData>('/api/v1/auth/admin/device-verify', body)
     user.value = data.user
   }
 
@@ -50,5 +72,13 @@ export const useAdminUserStore = defineStore('admin-user', () => {
     }
   }
 
-  return { user, initialized, isAdmin, fetchMe, loginByPassword, logout }
+  return {
+    user,
+    initialized,
+    isAdmin,
+    fetchMe,
+    loginByPassword,
+    verifyDeviceLogin,
+    logout,
+  }
 })
