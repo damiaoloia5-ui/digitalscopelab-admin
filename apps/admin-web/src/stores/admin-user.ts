@@ -61,8 +61,17 @@ export const useAdminUserStore = defineStore('admin-user', () => {
     user.value = data.user
   }
 
+  /**
+   * 登出（W1.1/C10 · P-A1 纪律）：服务端会话销毁失败（网络/会话已过期 401）
+   * 不得阻塞本地清理与跳转——请求吞错（评审实测：api.post 抛错时旧实现
+   * 直接中断，用户无法登出）。Cookie 随过期自然失效，孤儿会话按 TTL 回收。
+   */
   async function logout(): Promise<void> {
-    await api.post('/api/v1/auth/logout')
+    try {
+      await api.post('/api/v1/auth/logout')
+    } catch {
+      /* 服务端不可达或会话已失效：本地态照清、广播照发 */
+    }
     // F-7（B0 小修）：服务端会话销毁后必须清本地态，否则 user 残留
     // stale ADMIN 身份（isAdmin 在本次 SPA 生命周期内持续为 true）。
     user.value = null

@@ -41,6 +41,7 @@ const bizMenuItems = computed(() => [
 ])
 const bizMenuOpen = ref(false)
 const bizMenuRoot = ref<HTMLElement | null>(null)
+const loggingOut = ref(false)
 
 function onBizMenuOutsideClick(event: MouseEvent): void {
   if (
@@ -137,9 +138,16 @@ function onDrawerNavigate(): void {
 }
 
 async function handleLogout(): Promise<void> {
+  if (loggingOut.value) return
+  loggingOut.value = true
   closeDrawer()
-  await adminStore.logout()
-  void router.replace('/login')
+  try {
+    await adminStore.logout()
+  } finally {
+    loggingOut.value = false
+    // W1.1/C10：无论服务端结果如何都回登录页（store 已吞错并清理本地态）
+    void router.replace('/login')
+  }
 }
 </script>
 
@@ -253,7 +261,9 @@ async function handleLogout(): Promise<void> {
         >
           {{ currentTheme === 'dark' ? '☀️ 浅色' : '🌙 深色' }}
         </button>
-        <button type="button" class="admin__logout" @click="handleLogout">退出登录</button>
+        <button type="button" class="admin__logout" :disabled="loggingOut" @click="handleLogout">
+          {{ loggingOut ? '退出中…' : '退出登录' }}
+        </button>
         <code>v{{ APP_VERSION }}</code>
       </div>
     </aside>
@@ -294,6 +304,17 @@ async function handleLogout(): Promise<void> {
           <slot name="heading">概览</slot>
         </h1>
         <div class="admin__topbar-meta">
+          <!-- W1.1/Task A1：顶栏用户身份 chip（头像首字+昵称，与 Diagram 两面同构） -->
+          <span
+            v-if="adminStore.user"
+            class="admin__who"
+            :title="`角色：${adminStore.user.role ?? 'ADMIN'}`"
+          >
+            <span class="admin__who-avatar" aria-hidden="true">{{
+              (adminStore.user.displayName || 'A').slice(0, 1)
+            }}</span>
+            <span class="admin__who-name">{{ adminStore.user.displayName }}</span>
+          </span>
           <DsTag>{{ viteMode }}</DsTag>
         </div>
       </header>
@@ -371,7 +392,9 @@ async function handleLogout(): Promise<void> {
       </nav>
 
       <div class="admin__sidebar-foot">
-        <button type="button" class="admin__logout" @click="handleLogout">退出登录</button>
+        <button type="button" class="admin__logout" :disabled="loggingOut" @click="handleLogout">
+          {{ loggingOut ? '退出中…' : '退出登录' }}
+        </button>
         <code>v{{ APP_VERSION }}</code>
       </div>
     </div>
@@ -682,6 +705,39 @@ a.admin__nav-item:hover {
   gap: 8px;
   margin-left: auto;
   flex: none;
+}
+
+/* W1.1/Task A1：顶栏用户身份 chip（与 Diagram UserMenu 视觉同构） */
+.admin__who {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 10px 3px 3px;
+  border: 1px solid var(--ds-color-line);
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: var(--ds-color-text);
+}
+
+.admin__who-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--ds-color-primary), #2fb3a0);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin__who-name {
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 550;
 }
 
 .admin__content {
