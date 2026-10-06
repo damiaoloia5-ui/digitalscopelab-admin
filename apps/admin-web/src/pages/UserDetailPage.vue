@@ -124,10 +124,13 @@ function formatTime(iso: string | null): string {
   return new Date(iso).toLocaleString('zh-CN', { dateStyle: 'short', timeStyle: 'short' })
 }
 
-function maskIdentifier(provider: string, identifier: string): string {
-  if (provider === 'PHONE' && identifier.length === 11) {
-    return `${identifier.slice(0, 3)}****${identifier.slice(-4)}`
-  }
+/**
+ * W1.1/C11（Round-2 §9 数据可见性契约）：管理员面展示完整业务标识
+ * （手机号/邮箱/微信 union id）——管理/排障需要真实值，不再 138****1234
+ * 式脱敏。若未来出现普通用户可见面，按 viewer role 脱敏（掩码工具届时
+ * 落共享 utils），当前无此面。
+ */
+function formatIdentifier(_provider: string, identifier: string): string {
   return identifier
 }
 
@@ -234,7 +237,7 @@ onMounted(() => void load())
                   PROVIDER_LABEL[identity.provider] ?? identity.provider
                 }}</span>
                 <code class="udetail__identity-value">{{
-                  maskIdentifier(identity.provider, identity.identifier)
+                  formatIdentifier(identity.provider, identity.identifier)
                 }}</code>
               </div>
               <p v-if="detail.identities.length === 0" class="udetail__empty">无绑定身份</p>
