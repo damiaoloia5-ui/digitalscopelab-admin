@@ -20,6 +20,7 @@ import {
 } from 'lucide-vue-next'
 
 import { getOverview, listAuditLogs } from '@/api/platform'
+import { getEcoOverview, type EcoOverviewCard } from '@/api/eco-overview'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 import DonutChart from '@/components/charts/DonutChart.vue'
 import { diagramTypeLabel } from '@/modules/diagram/labels'
@@ -42,6 +43,8 @@ interface AuditRow {
 const router = useRouter()
 
 const overview = ref<AdminOverviewData | null>(null)
+const ecoCards = ref<EcoOverviewCard[]>([])
+const ecoError = ref<string | null>(null)
 const loading = ref(true)
 const loadError = ref<string | null>(null)
 const audits = ref<AuditRow[]>([])
@@ -52,6 +55,13 @@ async function load(): Promise<void> {
   try {
     const [ov, log] = await Promise.all([getOverview(), listAuditLogs().catch(() => null)])
     overview.value = ov
+    // W1.1/C16：生态健康概览（独立降级——不阻塞主总览）
+    try {
+      const eco = await getEcoOverview()
+      ecoCards.value = eco.cards
+    } catch (ecoThrown) {
+      ecoError.value = ecoThrown instanceof Error ? ecoThrown.message : '生态概览不可用'
+    }
     const items = (log as { items?: Array<Record<string, unknown>> } | null)?.items ?? []
     audits.value = items.slice(0, 6).map((row) => ({
       id: String(row.id),
@@ -159,6 +169,19 @@ function formatTime(iso: string): string {
   return date.toLocaleString('zh-CN', { dateStyle: 'short', timeStyle: 'short' })
 }
 
+/** W1.1/C16：六面卡中文名 */
+function ecoCardLabel(id: EcoOverviewCard['id']): string {
+  const map: Record<EcoOverviewCard['id'], string> = {
+    diagram: 'Diagram',
+    blog: 'Blog',
+    tools: 'Tools',
+    intelligence: 'Intelligence',
+    api: 'API',
+    database: 'Database',
+  }
+  return map[id] ?? id
+}
+
 onMounted(() => void load())
 </script>
 
@@ -170,6 +193,24 @@ onMounted(() => void load())
     <p v-else-if="loadError !== null" class="error">{{ loadError }}</p>
 
     <div v-else class="overview">
+      <!-- ⓪ W1.1/C16：生态健康概览（六面状态卡，只读；单源失败=灰态） -->
+      <section v-if="ecoCards.length > 0 || ecoError !== null" class="overview__eco adm-rise-in">
+        <p class="overview__panel-label">生态健康</p>
+        <div class="overview__eco-grid">
+          <div
+            v-for="card in ecoCards"
+            :key="card.id"
+            class="overview__eco-card"
+            :data-status="card.status"
+          >
+            <span class="overview__eco-dot" aria-hidden="true" />
+            <span class="overview__eco-name">{{ ecoCardLabel(card.id) }}</span>
+            <span class="overview__eco-detail">{{ card.detail }}</span>
+          </div>
+        </div>
+        <p v-if="ecoError !== null" class="overview__eco-error">{{ ecoError }}</p>
+      </section>
+
       <!-- ① 指标砖 -->
       <div class="overview__grid">
         <div
@@ -271,6 +312,70 @@ onMounted(() => void load())
 .overview {
   display: grid;
   gap: 16px;
+}
+
+/* W1.1/C16：生态健康概览六卡 */
+.overview__eco {
+  border: 1px solid var(--ds-color-line);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-surface);
+  padding: 14px 16px 10px;
+}
+
+.overview__eco-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.overview__eco-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--ds-color-line);
+  border-radius: var(--ds-radius-sm);
+  font-size: 12.5px;
+  background: var(--ds-color-canvas);
+}
+
+.overview__eco-dot {
+  grid-row: 1 / 3;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  margin-top: 4px;
+}
+
+.overview__eco-card[data-status='up'] .overview__eco-dot {
+  background: var(--adm-status-online, #22c55e);
+}
+
+.overview__eco-card[data-status='degraded'] .overview__eco-dot {
+  background: var(--adm-status-beta, #f59e0b);
+}
+
+.overview__eco-card[data-status='unknown'] .overview__eco-dot {
+  background: var(--ds-color-text-muted);
+}
+
+.overview__eco-name {
+  font-weight: 600;
+  color: var(--ds-color-text);
+}
+
+.overview__eco-detail {
+  grid-column: 2;
+  color: var(--ds-color-text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.overview__eco-error {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--adm-status-danger);
 }
 
 /* ① 指标砖 */

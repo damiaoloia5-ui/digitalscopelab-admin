@@ -89,7 +89,7 @@ describe('buildNavGroups（§4 只显示当前业务）', () => {
 
   it('tools business exposes its real pages', () => {
     const labels = buildNavGroups('tools')[0]?.items.map((item) => item.label) ?? []
-    expect(labels).toEqual(['总览', '工具用量'])
+    expect(labels).toEqual(['总览', '工具用量', '错误统计'])
   })
 })
 

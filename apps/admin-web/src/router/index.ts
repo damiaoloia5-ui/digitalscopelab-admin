@@ -157,6 +157,12 @@ const router = createRouter({
       component: () => import('@/modules/tools/pages/ToolsUsagePage.vue'),
       meta: { title: 'Tools 工具用量 · DigitalScope Admin' },
     },
+    {
+      path: '/tools/errors',
+      name: 'tools-errors',
+      component: () => import('@/modules/tools/pages/ToolsErrorsPage.vue'),
+      meta: { title: 'Tools 错误统计 · DigitalScope Admin' },
+    },
 
     // ---- 平台公共能力 ----
     {

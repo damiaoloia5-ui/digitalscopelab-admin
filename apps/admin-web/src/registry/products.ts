@@ -115,7 +115,7 @@ export const products: ProductDefinition[] = [
     name: 'DigitalScope Tools',
     nameZh: '开发者工具',
     icon: 'wrench',
-    tagline: '八个浏览器本地工具',
+    tagline: '十余个浏览器本地工具（registry 派生）',
     routeBase: '/tools',
     landing: '/tools',
     order: 40,
@@ -123,6 +123,7 @@ export const products: ProductDefinition[] = [
     nav: [
       { label: '总览', to: '/tools' },
       { label: '工具用量', to: '/tools/usage' },
+      { label: '错误统计', to: '/tools/errors' },
     ],
   },
 ]
