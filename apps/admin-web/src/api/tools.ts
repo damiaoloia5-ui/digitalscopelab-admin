@@ -1,5 +1,12 @@
 import { api } from '.'
 
+export interface ToolsManifest {
+  version: string
+  buildTime: string
+  count: number
+  tools: Array<{ slug: string; nameZh: string; nameEn: string; category: string }>
+}
+
 /**
  * Tools 运营/分析数据访问层（Round-2 §11）。
  * 服务端聚合契约（/api/v1/admin/tools/*）：只读日聚合；
@@ -14,7 +21,7 @@ export interface ToolsDaySummary {
 }
 
 export interface ToolsAnalyticsOverview {
-  dataSource: 'LOCAL_SAMPLE' | 'LIVE'
+  dataSource: 'LOCAL_SAMPLE' | 'LIVE' | 'UNKNOWN'
   methodology: string
   coverage: { firstDate: string | null; lastDate: string | null }
   today: ToolsDaySummary | null
@@ -23,7 +30,10 @@ export interface ToolsAnalyticsOverview {
   trend30d: ToolsDaySummary[]
   topTools: Array<{ toolSlug: string; pageViews: number; share: number }>
   notFound30d: number
-  toolsRegistered: number
+  toolsRegistered: number | null
+  manifest?: ToolsManifest | null
+  lastIngestAt?: string | null
+  freshness?: 'FRESH' | 'STALE' | 'UNKNOWN'
 }
 
 export interface ToolsUsageRow {
@@ -31,30 +41,21 @@ export interface ToolsUsageRow {
   pageViews: number
   estimatedVisitors: number
   notFoundCount: number
+  serverErrorCount: number
   deviceSplit: { mobile: number; desktop: number; unknown: number }
 }
 
 export interface ToolsUsageReport {
-  dataSource: 'LOCAL_SAMPLE' | 'LIVE'
+  dataSource: 'LOCAL_SAMPLE' | 'LIVE' | 'UNKNOWN'
+  manifest?: ToolsManifest | null
   days: number
   rows: ToolsUsageRow[]
 }
 
-export const TOOL_SLUG_LABELS: Record<string, string> = {
-  home: '首页',
-  json: 'JSON 格式化',
-  jwt: 'JWT 解码',
-  base64: 'Base64 编解码',
-  uuid: 'UUID 生成',
-  regex: '正则测试',
-  markdown: 'Markdown 预览',
-  timestamp: '时间戳转换',
-  cron: 'Cron 解析',
-  other: '其他页面',
-}
-
-export function toolLabel(slug: string): string {
-  return TOOL_SLUG_LABELS[slug] ?? slug
+export function toolLabel(slug: string, manifest?: ToolsManifest | null): string {
+  if (slug === 'home') return '首页'
+  if (slug === 'other') return '其他页面'
+  return manifest?.tools.find((tool) => tool.slug === slug)?.nameZh ?? `${slug}（历史或未登记）`
 }
 
 export function getToolsAnalytics(): Promise<ToolsAnalyticsOverview> {

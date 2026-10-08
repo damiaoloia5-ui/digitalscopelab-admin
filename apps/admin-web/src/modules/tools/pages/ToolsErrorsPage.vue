@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 
-import { api } from '@/api'
+import { getToolsUsage, toolLabel, type ToolsManifest } from '@/api/tools'
 import AdminLayout from '@/layouts/AdminLayout.vue'
 
 /**
@@ -23,29 +23,14 @@ const loadError = ref<string | null>(null)
 const dataSource = ref('')
 const rows = ref<UsageRow[]>([])
 
-const SLUG_LABELS: Record<string, string> = {
-  home: '首页',
-  json: 'JSON 格式化',
-  jwt: 'JWT 解码',
-  base64: 'Base64',
-  uuid: 'UUID',
-  regex: '正则',
-  markdown: 'Markdown',
-  timestamp: '时间戳',
-  cron: 'Cron',
-  yaml: 'YAML↔JSON',
-  url: 'URL 编解码',
-  hash: '文本散列',
-  other: '其他页面',
-}
+const manifest = ref<ToolsManifest | null>(null)
 
 async function load(): Promise<void> {
   loading.value = true
   loadError.value = null
   try {
-    const response = await api.get<{ dataSource: string; rows: UsageRow[] }>(
-      '/api/v1/admin/tools/usage?days=30',
-    )
+    const response = await getToolsUsage(30)
+    manifest.value = response.manifest ?? null
     dataSource.value = response.dataSource
     rows.value = response.rows
   } catch (thrown) {
@@ -65,7 +50,7 @@ const total404 = computed(() => rows.value.reduce((sum, row) => sum + row.notFou
 const total5xx = computed(() => rows.value.reduce((sum, row) => sum + row.serverErrorCount, 0))
 
 function label(slug: string): string {
-  return SLUG_LABELS[slug] ?? slug
+  return toolLabel(slug, manifest.value)
 }
 
 onMounted(() => void load())
@@ -84,7 +69,8 @@ onMounted(() => void load())
           本地样例数据（LOCAL SAMPLE）——由确定性样例访问日志聚合，非线上真实数据。 接入部署侧 Nginx
           日志后自动切换为 LIVE。
         </template>
-        <template v-else>数据源：LIVE（部署侧真实访问日志聚合）</template>
+        <template v-else-if="dataSource === 'LIVE'">数据源：LIVE（部署侧真实访问日志聚合）</template
+        ><template v-else>数据来源未核验或尚无数据（UNKNOWN）。</template>
       </div>
 
       <div class="terr__summary">

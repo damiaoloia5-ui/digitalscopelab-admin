@@ -391,7 +391,7 @@ async function toggleProject(publish: boolean): Promise<void> {
         ? await publishOpenProject(detail.value.id)
         : await unpublishOpenProject(detail.value.id),
     )
-    flash(publish ? '项目已上架（前台将自动重建）' : '项目已下架')
+    flash(publish ? '内容已上架；网站是否生效请查看部署记录' : '内容已下架；静态网站需完成新部署')
   } catch (thrown) {
     fail(thrown, publish ? '上架失败（需已有可下载版本）' : '下架失败')
   }
@@ -400,7 +400,7 @@ async function toggleProject(publish: boolean): Promise<void> {
 async function rebuild(): Promise<void> {
   try {
     const result = await triggerOpenRebuild()
-    flash(result.webhookUrlConfigured ? '重建 Webhook 已触发' : '未配置 Webhook（跳过触发）')
+    flash(`部署任务 #${result.deploymentId}：${result.status}；待执行端处理，不代表网站已更新`)
   } catch (thrown) {
     fail(thrown, '重建触发失败')
   }

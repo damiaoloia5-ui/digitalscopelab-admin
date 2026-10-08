@@ -42,6 +42,9 @@ onMounted(() => void load())
         <p v-if="report.dataSource === 'LOCAL_SAMPLE'" class="tu__sample">
           本地样例数据（LOCAL SAMPLE）——非线上真实数据。
         </p>
+        <p v-else-if="report.dataSource !== 'LIVE'" class="tu__sample">
+          数据来源未核验或尚无数据（UNKNOWN）。
+        </p>
 
         <table v-if="report.rows.length > 0" class="tu__table">
           <thead>
@@ -56,7 +59,7 @@ onMounted(() => void load())
           </thead>
           <tbody>
             <tr v-for="row in report.rows" :key="row.toolSlug">
-              <td class="tu__name">{{ toolLabel(row.toolSlug) }}</td>
+              <td class="tu__name">{{ toolLabel(row.toolSlug, report.manifest) }}</td>
               <td class="tu__num">{{ row.pageViews }}</td>
               <td class="tu__num">{{ row.estimatedVisitors }}</td>
               <td class="tu__num">{{ row.notFoundCount }}</td>

@@ -4,7 +4,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { APP_VERSION } from '@digitalscopelab/config'
-import { DsLogo } from '@digitalscopelab/ui'
+import { DsLogo, DsTag } from '@digitalscopelab/ui'
 
 import CommandPalette from '@/components/CommandPalette.vue'
 import AdminRail from '@/components/AdminRail.vue'
@@ -398,8 +398,8 @@ async function handleLogout(): Promise<void> {
         <code>v{{ APP_VERSION }}</code>
       </div>
     </div>
+    <CommandPalette :state="palette" />
   </div>
-  <CommandPalette :state="palette" />
 </template>
 
 <style scoped>

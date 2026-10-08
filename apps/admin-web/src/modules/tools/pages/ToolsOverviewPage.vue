@@ -44,7 +44,7 @@ const trendPoints = computed(() =>
 /** Top 工具榜（BarList 消费） */
 const topTools = computed(() =>
   (overview.value?.topTools ?? []).map((tool) => ({
-    label: toolLabel(tool.toolSlug),
+    label: toolLabel(tool.toolSlug, overview.value?.manifest),
     value: tool.pageViews,
   })),
 )
@@ -64,20 +64,23 @@ onMounted(() => void load())
         <div class="ta__banner" :class="{ 'ta__banner--sample': isLocalSample }">
           <template v-if="isLocalSample">
             本地样例数据（LOCAL SAMPLE）——由确定性样例访问日志聚合，非线上真实数据。 接入部署侧
-            Nginx 日志后自动切换为 LIVE。
+            Nginx 真实日志须写入独立统计库，不能靠修改配置把样例变为 LIVE。
           </template>
-          <template v-else>数据源：部署侧访问日志（LIVE）。</template>
+          <template v-else-if="overview.dataSource === 'LIVE'"
+            >数据源：部署侧访问日志（LIVE）。</template
+          >
+          <template v-else>数据来源未核验或尚无数据（UNKNOWN）。</template>
         </div>
 
         <!-- 紧凑统计条（美化轮：四张同构卡 → 一行指标） -->
         <div class="ta__strip">
           <span class="ta__strip-item">
-            <b>{{ overview.today?.estimatedVisitors ?? '—' }}</b> 今日日活
+            <b>{{ overview.today?.estimatedVisitors ?? '—' }}</b> 今日分组访客估算
             <small>{{ overview.today?.date ?? '无数据' }}</small>
           </span>
           <span class="ta__strip-sep" aria-hidden="true" />
           <span class="ta__strip-item">
-            <b>{{ overview.yesterday?.estimatedVisitors ?? '—' }}</b> 昨日日活
+            <b>{{ overview.yesterday?.estimatedVisitors ?? '—' }}</b> 昨日分组访客估算
             <small>{{ overview.yesterday?.date ?? '无数据' }}</small>
           </span>
           <span class="ta__strip-sep" aria-hidden="true" />
@@ -108,8 +111,19 @@ onMounted(() => void load())
           <p class="ta__label">methodology · 口径</p>
           <p class="ta__method-text">{{ overview.methodology }}</p>
           <p class="ta__method-note">
+            最近成功导入：{{ overview.lastIngestAt ?? '尚无记录' }} ·
+            {{
+              overview.freshness === 'FRESH'
+                ? '数据及时'
+                : overview.freshness === 'STALE'
+                  ? '数据陈旧，请检查导入任务'
+                  : '新鲜度未知'
+            }}
+          </p>
+          <p class="ta__method-note">
             覆盖区间：{{ overview.coverage.firstDate ?? '—' }} ~
-            {{ overview.coverage.lastDate ?? '—' }} · 注册工具 {{ overview.toolsRegistered }} 个 ·
+            {{ overview.coverage.lastDate ?? '—' }} · UTC 日口径 · 注册工具
+            {{ overview.toolsRegistered ?? '未知' }} ·
             隐私承诺：工具输入内容永不上传，本页不含任何用户输入数据。
           </p>
         </section>

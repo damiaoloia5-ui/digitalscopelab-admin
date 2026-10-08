@@ -11,6 +11,8 @@ import {
   createOpenProject,
   getOpenOverview,
   listOpenProjects,
+  listOpenDeployments,
+  type OpenDeployment,
   type OpenAdminOverviewData,
   type OpenProjectDetail,
 } from '@/api/open'
@@ -25,6 +27,17 @@ const router = useRouter()
 
 const projects = ref<OpenProjectDetail[]>([])
 const overview = ref<OpenAdminOverviewData | null>(null)
+const deployments = ref<OpenDeployment[]>([])
+const deploymentError = ref<string | null>(null)
+const deploymentLabels: Record<string, string> = {
+  QUEUED: '等待构建',
+  BUILDING: '构建中',
+  READY: '工件就绪，未部署',
+  DEPLOYING: '部署验证中',
+  VERIFIED: '已验证生效',
+  FAILED: '失败',
+  SUPERSEDED: '已被新任务取代',
+}
 const loading = ref(true)
 const loadError = ref<string | null>(null)
 
@@ -45,6 +58,12 @@ async function load(): Promise<void> {
     const [list, stats] = await Promise.all([listOpenProjects(), getOpenOverview()])
     projects.value = list.items
     overview.value = stats
+    deploymentError.value = null
+    try {
+      deployments.value = (await listOpenDeployments()).items
+    } catch {
+      deploymentError.value = '部署记录暂不可用，不能据此判断网站已更新'
+    }
   } catch (thrown) {
     loadError.value = thrown instanceof ApiClientError ? thrown.message : '项目列表加载失败'
   } finally {
@@ -135,6 +154,21 @@ onMounted(() => void load())
 
     <div class="op">
       <p v-if="loadError !== null" class="op__error" role="alert">{{ loadError }}</p>
+      <section class="op__panel op__deployments" aria-label="网站部署记录">
+        <h2 class="op__section-label">网站部署记录</h2>
+        <p>内容上架与网站生效分开记录；只有“已验证生效”表示对应环境完成部署。</p>
+        <p v-if="deploymentError" role="alert">{{ deploymentError }}</p>
+        <p v-else-if="deployments.length === 0">暂无部署记录，当前网站版本尚未核验。</p>
+        <ul v-else>
+          <li v-for="job in deployments" :key="job.id">
+            #{{ job.id }} · {{ job.targetEnvironment }} ·
+            {{ deploymentLabels[job.status] ?? job.status }} · {{ job.createdAt
+            }}<span v-if="job.verifiedAt"> · 生效 {{ job.verifiedAt }}</span>
+            <span v-if="job.error"> · {{ job.error }}</span>
+          </li>
+        </ul>
+        <button class="op__ghost" type="button" :disabled="loading" @click="load">刷新状态</button>
+      </section>
       <div v-if="loading" class="op__empty">加载中…</div>
 
       <template v-else>
@@ -430,6 +464,16 @@ onMounted(() => void load())
   box-shadow: var(--adm-shadow-card, var(--ds-shadow-sm));
   padding: 16px 18px;
   min-width: 0;
+}
+
+.op__deployments {
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.op__deployments ul {
+  padding-left: 20px;
 }
 
 .op__table {

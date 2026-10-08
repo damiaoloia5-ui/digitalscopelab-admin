@@ -129,8 +129,26 @@ export function deleteOpenSourceFile(fileId: string): Promise<OpenProjectDetail>
 export function triggerOpenRebuild(): Promise<{
   triggered: boolean
   webhookUrlConfigured: boolean
+  deploymentId: number
+  status: string
 }> {
   return api.post('/api/v1/admin/open/rebuild')
+}
+
+export interface OpenDeployment {
+  id: number
+  targetEnvironment: string
+  contentRevision: string
+  status: string
+  sourceCommit: string | null
+  artifactHash: string | null
+  releaseId: string | null
+  error: string | null
+  createdAt: string
+  verifiedAt: string | null
+}
+export function listOpenDeployments(): Promise<{ items: OpenDeployment[] }> {
+  return api.get('/api/v1/admin/open/deployments')
 }
 
 /**

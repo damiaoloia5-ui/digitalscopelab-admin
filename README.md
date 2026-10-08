@@ -1,6 +1,8 @@
 # DigitalScope Admin
 
-DigitalScopeLab 生态**唯一管理后台**（当前版本 **0.12**），部署于
+> 生态当前状态与本轮验收边界：[工作区当前状态](../../docs/ECOSYSTEM_CURRENT_STATE.md)（2026-10-08）；历史记录不代表今天的生产状态。
+
+DigitalScopeLab 生态**唯一管理后台**（版本以 package.json 为准），部署于
 `admin.digitalscopelab.com`（noindex + 建议访问限制）。本仓经 git filter-repo
 自原 digitalscopelab-platform 抽取（ADR-026，相关路径历史保留）。
 
@@ -8,6 +10,9 @@ DigitalScopeLab 生态**唯一管理后台**（当前版本 **0.12**），部署
 
 - **产品模块**（Product Registry 驱动，只注册真实可用模块，禁止占位假入口）：
   - **Diagram**（/diagram）：全用户云端项目运营列表 + 使用统计
+  - **Intelligence**（/intelligence）：经统一 API 代理情报运营面
+  - **Open**（/open）：项目、版本、发行包与源码管理；内容状态和网站部署记录分离
+  - **Tools**（/tools）：manifest 驱动的名称、UTC 日统计、来源与新鲜度
   - **Blog**（/blog）：CMS 写侧——文章编辑器（Markdown/富文本/分屏三模式）、
     草稿→发布状态机、修订历史与 diff 恢复、系列、分类标签、媒体库、
     导入中心（URL/docx/PDF/xlsx）、发布中心（preflight + webhook 重建）
